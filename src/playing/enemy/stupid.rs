@@ -1,0 +1,87 @@
+use macroquad::prelude::*;
+use crate::playing::enemy::master_enemy::MasterEnemy;
+
+pub struct Stupid { 
+	pub x : f32,
+	pub y : f32,
+	pub width : f32,
+	pub heigth : f32,
+	pub life : u8,
+	pub texture: Texture2D,
+	pub speed : f32,
+	pub frame : u8,
+	pub timer : u8,
+
+}
+
+impl Stupid {
+
+	pub fn new(x:f32,y:f32,texture:Texture2D) -> Self {
+		
+		Stupid {
+			x : x,
+			y : y,
+			width :113.0,
+			heigth : 52.0,
+			life : 1,
+			texture : texture,
+			speed : 2.0 ,
+			frame : 0,
+			timer : 0,
+		}
+	}
+}
+
+impl MasterEnemy for Stupid {
+    
+    fn update(&mut self) {
+    	self.x = self.x - self.speed;
+    }
+
+    fn draw(&mut self) {
+
+    	draw_texture_ex(
+			&self.texture,
+			self.x,
+			self.y,
+			WHITE,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.frame as f32 * self.width,0.0,
+					self.width,self.heigth,
+				)),
+				..Default::default()
+			},
+		);
+
+    	self.timer += 1;
+		if self.timer >= 10 {
+			self.timer = 0;
+			self.frame += 1;
+			if self.frame > 3 {
+				self.frame = 0;
+			}
+		}
+
+    }
+
+	fn is_hit(&self, _x: f32, _y: f32) -> bool { 
+
+		if self.x < 0.0 {
+			return true;
+		}
+		return false;
+	}
+
+	fn get_x(&self) -> f32 {
+		return self.x;
+	}
+
+	fn get_y(&self) -> f32 {
+		return self.y;
+	}
+
+	fn is_dead(&self) -> bool {
+		return self.life == 0;
+	}
+}

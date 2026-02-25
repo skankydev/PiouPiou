@@ -16,12 +16,12 @@ async fn main() {
 
 	println!("Piou Piou");
 	let mut game = Game::new();
-	game.start();
+	game.start().await;
 
 	loop {
 
-		game.draw();
-		next_frame().await
+		game.draw().await;
+		next_frame().await;
 	}
 
 }

@@ -2,10 +2,10 @@ use macroquad::prelude::*;
 
 
 pub fn window_conf() -> Conf {
-    Conf {
-        window_title: "PiouPiou".to_string(),
-        window_width: 1200,
-        window_height: 600,
-        ..Default::default()
-    }
+	Conf {
+		window_title: "PiouPiou".to_string(),
+		window_width: 1280,
+		window_height: 720,
+		..Default::default()
+	}
 }

@@ -4,40 +4,67 @@ use crate::game_state::GameState;
 pub struct Player {
 	pub x : f32,
 	pub y : f32,
+	pub speed : f32,
 	pub screen_width : f32,
 	pub screen_height : f32,
 	pub width : f32,
 	pub heigth : f32,
-	pub life : u8, 
+	pub life : u8,
+	pub texture: Texture2D,
+	pub frame : u8,
+	pub exhaust_high: Texture2D,
+	pub exhaust_low: Texture2D,
+	pub is_high : bool,
+	pub exhaust : u8,
+	pub timer: u8,
+	pub old_y : f32,
+
 }
 
 impl Player {
-	pub fn new(screen_width:f32,screen_height:f32) -> Self {
+	pub async  fn new(screen_width:f32,screen_height:f32) -> Self {
+		let texture = load_texture("assets/player/player.png").await.unwrap();
+		let exhaust_high = load_texture("assets/player/exhaust_high.png").await.unwrap();
+		let exhaust_low = load_texture("assets/player/exhaust_low.png").await.unwrap();
 
 		Player {
 			x: 50.0,
 			y: screen_height / 2.0,
+			speed: 2.0,
 			screen_width : screen_width,
 			screen_height : screen_height,
-			width : 160.0,
-			heigth : 60.0,
-			life : 5
+			width : 175.0,
+			heigth : 75.0,
+			life : 5,
+			frame : 3,
+			texture,
+			exhaust_high,
+			exhaust_low,
+			is_high: false,
+			exhaust : 0,
+			timer : 0,
+			old_y : screen_height / 2.0,
 		}
 	}
 
 	pub fn update(&mut self) {
+		self.old_y = self.y;
 
 		if is_key_down(KeyCode::Right) {
-			self.x += 1.0;
+			self.x += self.speed;
+			self.is_high = true;
+		}else{
+			self.is_high = false;
 		}
 		if is_key_down(KeyCode::Left) {
-			self.x -= 1.0;
+			self.x -= self.speed;
 		}
 		if is_key_down(KeyCode::Down) {
-			self.y += 1.0;
-		}
-		if is_key_down(KeyCode::Up) {
-			self.y -= 1.0;
+			self.y += self.speed;
+			
+		} else if is_key_down(KeyCode::Up) {
+			self.y -= self.speed;
+			
 		}
 
 		if self.y <= 0.0 { self.y = 0.0 ;}
@@ -50,70 +77,50 @@ impl Player {
 
 	pub fn draw(&mut self) -> Option<GameState> {
 		/* ici le dessin */
-		let x = self.x;
-		let y = self.y;
-		let w = self.width;
-		let h = self.heigth;
 
-		// Corps principal fuselé
-		draw_triangle(
-			Vec2::new(x + w, y + h * 0.5),
-			Vec2::new(x + w * 0.15, y + h * 0.25),
-			Vec2::new(x + w * 0.15, y + h * 0.75),
-			Color::new(0.2, 0.4, 0.9, 1.0),
+		draw_texture_ex(
+			&self.texture,
+			self.x,
+			self.y,
+			WHITE,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.frame as f32 * self.width,0.0,
+					self.width,self.heigth,
+				)),
+				..Default::default()
+			},
 		);
 
-		// Dessus du fuselage
-		draw_rectangle(x + w * 0.15, y + h * 0.25, w * 0.55, h * 0.5, Color::new(0.2, 0.4, 0.9, 1.0));
+		let exhaust_texture  = if self.is_high{ &self.exhaust_high } else { &self.exhaust_low };
 
-		// Ligne de détail sur le corps
-		draw_line(x + w * 0.15, y + h * 0.5, x + w * 0.85, y + h * 0.5, 1.0, Color::new(0.5, 0.7, 1.0, 1.0));
-
-		// Cockpit bombé
-		draw_ellipse(x + w * 0.55, y + h * 0.38, w * 0.12, h * 0.15, 0.0, Color::new(0.4, 0.9, 1.0, 0.8));
-		draw_ellipse(x + w * 0.55, y + h * 0.38, w * 0.08, h * 0.1, 0.0, Color::new(0.8, 1.0, 1.0, 0.6));
-
-		// Aile principale
-		draw_triangle(
-			Vec2::new(x + w * 0.55, y + h * 0.75),
-			Vec2::new(x + w * 0.25, y + h),
-			Vec2::new(x + w * 0.7, y + h),
-			Color::new(0.15, 0.3, 0.8, 1.0),
+		draw_texture_ex(
+			&exhaust_texture,
+			self.x - 10.0, 
+			self.y + 75.0 / 2.0 - 7.5,
+			WHITE,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.exhaust as f32 * 32.0,0.0,
+					32.0,16.0,
+				)),
+				..Default::default()
+			},
 		);
 
-		// Petite ailette arrière haute
-		draw_triangle(
-			Vec2::new(x + w * 0.2, y + h * 0.25),
-			Vec2::new(x + w * 0.15, y),
-			Vec2::new(x + w * 0.35, y + h * 0.25),
-			Color::new(0.15, 0.3, 0.8, 1.0),
-		);
-
-		// Réacteur corps
-		draw_rectangle(x, y + h * 0.3, w * 0.18, h * 0.4, Color::new(0.3, 0.3, 0.4, 1.0));
-
-		// Réacteur intérieur
-		draw_rectangle(x - w * 0.02, y + h * 0.37, w * 0.04, h * 0.26, Color::new(0.8, 0.4, 0.0, 1.0));
-
-		// Flamme principale
-		draw_triangle(
-			Vec2::new(x - w * 0.02, y + h * 0.37),
-			Vec2::new(x - w * 0.02, y + h * 0.63),
-			Vec2::new(x - w * 0.15, y + h * 0.5),
-			Color::new(1.0, 0.6, 0.0, 1.0),
-		);
-
-		// Flamme intérieure
-		draw_triangle(
-			Vec2::new(x - w * 0.02, y + h * 0.42),
-			Vec2::new(x - w * 0.02, y + h * 0.58),
-			Vec2::new(x - w * 0.1, y + h * 0.5),
-			Color::new(1.0, 1.0, 0.5, 1.0),
-		);
-
-		// Canon
-		draw_rectangle(x + w * 0.9, y + h * 0.47, w * 0.12, h * 0.06, Color::new(0.7, 0.7, 0.8, 1.0));
-
+		self.timer += 1;
+		if self.timer >= 15 {
+			self.timer = 0;
+			self.exhaust = if self.exhaust == 1 { 0 } else { 1 };
+			if self.y < self.old_y {
+				self.frame = if self.frame < 6 { self.frame + 1 } else { 6 };
+			} else if self.y > self.old_y {
+				self.frame = if self.frame > 0 { self.frame - 1 } else { 0 };
+			} else {
+				if self.frame < 3 { self.frame += 1; }
+    			else if self.frame > 3 { self.frame -= 1; }
+			}
+		}
 		if self.life == 0 {
 			return Some(GameState::GameOver);
 		}

@@ -27,14 +27,14 @@ impl Game {
 		}
 	}
 
-	pub fn start(&mut self) {
+	pub async fn start(&mut self) {
 		match self.state {
 			GameState::MainMenu => {
 				self.main_title = Some(MainTitle::new());
 			},
 			GameState::Playing => {
 				self.main_title = None;
-				self.playing = Some(Playing::new(screen_width(),screen_height()));
+				self.playing = Some(Playing::new(screen_width(),screen_height()).await);
 				println!("rien");
 			},
 			GameState::Quite => {
@@ -73,23 +73,23 @@ impl Game {
 		}
 	}*/
 
-	pub fn draw(&mut self) {
+	pub async fn draw(&mut self) {
 		clear_background(BLACK);
 		match self.state {
 			GameState::MainMenu => {
 				if let Some(main_title) = &mut self.main_title {
 					if let Some(new_state) = main_title.draw() {
 						self.state = new_state;
-						self.start();
+						self.start().await;
 					}
 				}
 			},
 			GameState::Playing => {
 				if let Some(playing) = &mut self.playing {
-					playing.update();
+					playing.update().await;
 					if let Some(new_state) = playing.draw() {
 						self.state = new_state;
-						self.start();
+						self.start().await;
 					}
 				}
 			},
