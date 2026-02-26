@@ -5,6 +5,7 @@ pub trait MasterBullet {
 	fn draw(&mut self);
 	fn get_x(&self) -> f32;
 	fn get_y(&self) -> f32;
-	fn is_out(&self) -> bool;
+	fn is_not_out(&self) -> bool;
+	fn set_out(&mut self);
 
 }

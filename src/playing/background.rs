@@ -8,15 +8,15 @@ pub struct Background {
 impl Background {
 	pub async fn new() -> Self {
 		let mut layers = Vec::new();
+		/*
 		// forest
 		layers.push(Layer::new("assets/forest/forest_sky.png", 0.1).await);
 		layers.push(Layer::new("assets/forest/forest_moon.png", 0.0).await);
 		layers.push(Layer::new("assets/forest/forest_mountain.png", 1.5).await);
 		layers.push(Layer::new("assets/forest/forest_back.png", 4.0).await);
 		layers.push(Layer::new("assets/forest/forest_mid.png", 6.0).await);
-		layers.push(Layer::new("assets/forest/forest_short.png", 10.0).await);
+		layers.push(Layer::new("assets/forest/forest_short.png", 8.0).await);
 
-		/*
 		*/
 		/*
 			// moon
@@ -27,14 +27,14 @@ impl Background {
 			layers.push(Layer::new("assets/moon/moon_mid.png", 5.0).await);
 			//layers.push(Layer::new("assets/moon/moon_floor.png", 6.0).await);
 		*/
+		//desert
+		layers.push(Layer::new("assets/desert/desert_sky.png",0.0).await);
+		layers.push(Layer::new("assets/desert/desert_moon.png",0.1).await);
+		layers.push(Layer::new("assets/desert/desert_cloud.png",0.5).await);
+		layers.push(Layer::new("assets/desert/desert_mountain.png",2.2).await);
+		layers.push(Layer::new("assets/desert/desert_dunemid.png",4.0).await);
+		layers.push(Layer::new("assets/desert/desert_dunefrontt.png",6.0).await);
 		/*	
-			//desert
-			layers.push(Layer::new("assets/desert/desert_sky.png",0.0).await);
-			layers.push(Layer::new("assets/desert/desert_moon.png",0.1).await);
-			layers.push(Layer::new("assets/desert/desert_cloud.png",0.5).await);
-			layers.push(Layer::new("assets/desert/desert_mountain.png",2.2).await);
-			layers.push(Layer::new("assets/desert/desert_dunemid.png",4.0).await);
-			layers.push(Layer::new("assets/desert/desert_dunefrontt.png",6.0).await);
 		*/
 		/*
 	

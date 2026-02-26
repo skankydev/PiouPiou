@@ -6,7 +6,7 @@ pub struct Stupid {
 	pub y : f32,
 	pub width : f32,
 	pub heigth : f32,
-	pub life : u8,
+	pub life : i8,
 	pub texture: Texture2D,
 	pub speed : f32,
 	pub frame : u8,
@@ -22,7 +22,7 @@ impl Stupid {
 			x : x,
 			y : y,
 			width :113.0,
-			heigth : 52.0,
+			heigth : 30.0,
 			life : 1,
 			texture : texture,
 			speed : 2.0 ,
@@ -33,14 +33,14 @@ impl Stupid {
 }
 
 impl MasterEnemy for Stupid {
-    
-    fn update(&mut self) {
-    	self.x = self.x - self.speed;
-    }
+	
+	fn update(&mut self) {
+		self.x = self.x - self.speed;
+	}
 
-    fn draw(&mut self) {
+	fn draw(&mut self) {
 
-    	draw_texture_ex(
+		draw_texture_ex(
 			&self.texture,
 			self.x,
 			self.y,
@@ -53,9 +53,10 @@ impl MasterEnemy for Stupid {
 				..Default::default()
 			},
 		);
+		//draw_rectangle_lines(self.x, self.y, self.width, self.heigth, 1.0, RED);
 
-    	self.timer += 1;
-		if self.timer >= 10 {
+		self.timer += 1;
+		if self.timer >= 15 {
 			self.timer = 0;
 			self.frame += 1;
 			if self.frame > 3 {
@@ -63,11 +64,12 @@ impl MasterEnemy for Stupid {
 			}
 		}
 
-    }
+	}
 
-	fn is_hit(&self, _x: f32, _y: f32) -> bool { 
+	fn is_hit(&mut self, x: f32, y: f32) -> bool { 
 
-		if self.x < 0.0 {
+		if self.x < x && x < (self.x + self.width) && self.y < y && y < (self.y + self.heigth) {
+			self.life = self.life -1;
 			return true;
 		}
 		return false;
@@ -82,6 +84,6 @@ impl MasterEnemy for Stupid {
 	}
 
 	fn is_dead(&self) -> bool {
-		return self.life == 0;
+		return self.life <= 0;
 	}
 }

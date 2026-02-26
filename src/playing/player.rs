@@ -18,6 +18,8 @@ pub struct Player {
 	pub exhaust : u8,
 	pub timer: u8,
 	pub old_y : f32,
+	pub shoot_timer: f32,
+	pub shoot_cooldown: f32
 
 }
 
@@ -44,11 +46,15 @@ impl Player {
 			exhaust : 0,
 			timer : 0,
 			old_y : screen_height / 2.0,
+			shoot_timer:0.0,
+			shoot_cooldown:0.2,
 		}
 	}
 
-	pub fn update(&mut self) {
+	pub fn update(&mut self) -> bool {
 		self.old_y = self.y;
+		let mut shoot : bool = false;
+		self.shoot_timer += get_frame_time();
 
 		if is_key_down(KeyCode::Right) {
 			self.x += self.speed;
@@ -62,9 +68,17 @@ impl Player {
 		if is_key_down(KeyCode::Down) {
 			self.y += self.speed;
 			
-		} else if is_key_down(KeyCode::Up) {
+		} 
+		if is_key_down(KeyCode::Up) {
 			self.y -= self.speed;
 			
+		}
+
+		if is_key_down(KeyCode::Space) {
+			if self.shoot_timer >= self.shoot_cooldown {
+				self.shoot_timer = 0.0;
+				shoot = true;
+			}
 		}
 
 		if self.y <= 0.0 { self.y = 0.0 ;}
@@ -72,6 +86,9 @@ impl Player {
 
 		if self.x <= 0.0 { self.x = 0.0 ;}
 		if self.x >= self.screen_width - self.width { self.x = self.screen_width - self.width ;}
+
+		return shoot;
+
 
 	}
 
@@ -125,5 +142,13 @@ impl Player {
 			return Some(GameState::GameOver);
 		}
 		None
+	}
+
+	fn get_x(&self) -> f32 {
+		return self.x;
+	}
+
+	fn get_y(&self) -> f32 {
+		return self.y;
 	}
 }
