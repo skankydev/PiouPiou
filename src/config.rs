@@ -6,6 +6,7 @@ pub fn window_conf() -> Conf {
 		window_title: "PiouPiou".to_string(),
 		window_width: 1280,
 		window_height: 720,
+		window_resizable: false,
 		..Default::default()
 	}
 }

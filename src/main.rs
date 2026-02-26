@@ -15,6 +15,8 @@ use macroquad::prelude::*;
 async fn main() {
 
 	println!("Piou Piou");
+	rand::srand(miniquad::date::now() as u64);
+	
 	let mut game = Game::new();
 	game.start().await;
 

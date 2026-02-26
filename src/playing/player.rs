@@ -97,7 +97,7 @@ impl Player {
 		draw_texture_ex(
 			&exhaust_texture,
 			self.x - 10.0, 
-			self.y + 75.0 / 2.0 - 7.5,
+			self.y + 75.0 / 2.0 - 7.0,
 			WHITE,
 			DrawTextureParams {
 				source: Some(Rect::new(

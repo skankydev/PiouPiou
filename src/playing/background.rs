@@ -8,11 +8,48 @@ pub struct Background {
 impl Background {
 	pub async fn new() -> Self {
 		let mut layers = Vec::new();
-		layers.push(Layer::new("assets/forest/forest_sky.png", 0.0).await);
-		layers.push(Layer::new("assets/forest/forest_mountain.png", 0.5).await);
-		layers.push(Layer::new("assets/forest/forest_back.png", 1.0).await);
-		layers.push(Layer::new("assets/forest/forest_mid.png", 2.0).await);
-		layers.push(Layer::new("assets/forest/forest_short.png", 4.0).await);
+		// forest
+		layers.push(Layer::new("assets/forest/forest_sky.png", 0.1).await);
+		layers.push(Layer::new("assets/forest/forest_moon.png", 0.0).await);
+		layers.push(Layer::new("assets/forest/forest_mountain.png", 1.5).await);
+		layers.push(Layer::new("assets/forest/forest_back.png", 4.0).await);
+		layers.push(Layer::new("assets/forest/forest_mid.png", 6.0).await);
+		layers.push(Layer::new("assets/forest/forest_short.png", 10.0).await);
+
+		/*
+		*/
+		/*
+			// moon
+			layers.push(Layer::new("assets/moon/moon_sky.png", 0.0).await);
+			layers.push(Layer::new("assets/moon/moon_earth.png", 0.01).await);
+			layers.push(Layer::new("assets/moon/moon_back.png", 1.0).await);
+			layers.push(Layer::new("assets/moon/moon_front.png", 2.5).await);
+			layers.push(Layer::new("assets/moon/moon_mid.png", 5.0).await);
+			//layers.push(Layer::new("assets/moon/moon_floor.png", 6.0).await);
+		*/
+		/*	
+			//desert
+			layers.push(Layer::new("assets/desert/desert_sky.png",0.0).await);
+			layers.push(Layer::new("assets/desert/desert_moon.png",0.1).await);
+			layers.push(Layer::new("assets/desert/desert_cloud.png",0.5).await);
+			layers.push(Layer::new("assets/desert/desert_mountain.png",2.2).await);
+			layers.push(Layer::new("assets/desert/desert_dunemid.png",4.0).await);
+			layers.push(Layer::new("assets/desert/desert_dunefrontt.png",6.0).await);
+		*/
+		/*
+	
+			//skies
+			layers.push(Layer::new("assets/skies/sky_sky.png",0.0).await);
+			layers.push(Layer::new("assets/skies/sky_clouds.png",0.1).await);
+			layers.push(Layer::new("assets/skies/sky_back_mountain.png",0.5).await);
+			layers.push(Layer::new("assets/skies/sky_front_mountain.png",1.5).await);
+			//layers.push(Layer::new("assets/skies/sky_cloud_single.png",0.0).await);
+			layers.push(Layer::new("assets/skies/sky_cloud_floor_2.png",6.0).await);
+			layers.push(Layer::new("assets/skies/sky_cloud_floor.png",8.0).await);
+			layers.push(Layer::new("assets/skies/sky_front_cloud.png",10.0).await);
+		*/
+
+
 		Background { layers }
 	}
 
