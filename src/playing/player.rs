@@ -1,3 +1,4 @@
+use crate::playing::bullet::proto_bullet::ProtoBullet;
 use macroquad::prelude::*;
 use crate::game_state::GameState;
 
@@ -10,8 +11,9 @@ pub struct Player {
 	pub width : f32,
 	pub heigth : f32,
 	pub life : u8,
-	pub texture: Texture2D,
 	pub frame : u8,
+	pub texture: Texture2D,
+	pub texture_life: Texture2D,
 	pub exhaust_high: Texture2D,
 	pub exhaust_low: Texture2D,
 	pub is_high : bool,
@@ -19,13 +21,15 @@ pub struct Player {
 	pub timer: u8,
 	pub old_y : f32,
 	pub shoot_timer: f32,
-	pub shoot_cooldown: f32
+	pub shoot_cooldown: f32,
+	pub hit_timer: u8,
 
 }
 
 impl Player {
 	pub async  fn new(screen_width:f32,screen_height:f32) -> Self {
 		let texture = load_texture("assets/player/player.png").await.unwrap();
+		let texture_life = load_texture("assets/player/life.png").await.unwrap();
 		let exhaust_high = load_texture("assets/player/exhaust_high.png").await.unwrap();
 		let exhaust_low = load_texture("assets/player/exhaust_low.png").await.unwrap();
 
@@ -40,6 +44,7 @@ impl Player {
 			life : 5,
 			frame : 3,
 			texture,
+			texture_life,
 			exhaust_high,
 			exhaust_low,
 			is_high: false,
@@ -48,12 +53,12 @@ impl Player {
 			old_y : screen_height / 2.0,
 			shoot_timer:0.0,
 			shoot_cooldown:0.2,
+			hit_timer: 0,
 		}
 	}
 
-	pub fn update(&mut self) -> bool {
+	pub fn update(&mut self) -> Option<Vec<ProtoBullet>> {
 		self.old_y = self.y;
-		let mut shoot : bool = false;
 		self.shoot_timer += get_frame_time();
 
 		if is_key_down(KeyCode::Right) {
@@ -67,19 +72,12 @@ impl Player {
 		}
 		if is_key_down(KeyCode::Down) {
 			self.y += self.speed;
-			
 		} 
+
 		if is_key_down(KeyCode::Up) {
 			self.y -= self.speed;
-			
 		}
 
-		if is_key_down(KeyCode::Space) {
-			if self.shoot_timer >= self.shoot_cooldown {
-				self.shoot_timer = 0.0;
-				shoot = true;
-			}
-		}
 
 		if self.y <= 0.0 { self.y = 0.0 ;}
 		if self.y >= self.screen_height - self.heigth { self.y = self.screen_height - self.heigth ;}
@@ -87,19 +85,37 @@ impl Player {
 		if self.x <= 0.0 { self.x = 0.0 ;}
 		if self.x >= self.screen_width - self.width { self.x = self.screen_width - self.width ;}
 
-		return shoot;
+		if is_key_down(KeyCode::Space) {
 
+			if self.shoot_timer >= self.shoot_cooldown {
+				self.shoot_timer = 0.0;
+				let mut bullets : Vec<ProtoBullet> = Vec::new();
+				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 0.0));
+				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 15.0));
+				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 30.0));
+				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -15.0));
+				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -30.0));
+				return Some(bullets);
+			}
 
+		}
+		None
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
 		/* ici le dessin */
+		let color = if self.hit_timer > 0 {
+			self.hit_timer -= 1;
+			if self.hit_timer % 2 == 0 { RED } else { BLACK }
+		} else {
+			WHITE
+		};
 
 		draw_texture_ex(
 			&self.texture,
 			self.x,
 			self.y,
-			WHITE,
+			color,
 			DrawTextureParams {
 				source: Some(Rect::new(
 					self.frame as f32 * self.width,0.0,
@@ -124,6 +140,8 @@ impl Player {
 				..Default::default()
 			},
 		);
+		
+		//draw_rectangle_lines(self.x + 10.0, self.y + 10.0, self.width - 25.0, self.heigth - 20.0, 1.0, RED);
 
 		self.timer += 1;
 		if self.timer >= 15 {
@@ -138,17 +156,37 @@ impl Player {
     			else if self.frame > 3 { self.frame -= 1; }
 			}
 		}
+
+		for i in 0..self.life {
+			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
+		}
+
 		if self.life == 0 {
 			return Some(GameState::GameOver);
 		}
 		None
 	}
 
+	pub fn is_hit(&mut self, x: f32, y: f32) -> bool { 
+
+		if self.life == 0 || self.hit_timer != 0 {
+			return false;
+		}
+
+		if self.x + 10.0 < x && x < (self.x + self.width - 25.0) && self.y + 10.0 < y && y < (self.y + self.heigth - 25.0) {
+			self.hit_timer = 20;
+			self.life = self.life -1;
+			return true;
+		}
+		return false;
+	}
+
+/*
 	fn get_x(&self) -> f32 {
 		return self.x;
 	}
 
 	fn get_y(&self) -> f32 {
 		return self.y;
-	}
+	}*/
 }

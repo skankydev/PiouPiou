@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::playing::bullet::proto_bullet::ProtoBullet;
 use crate::playing::enemy::master_enemy::MasterEnemy;
 
 pub struct Stupid { 
@@ -11,6 +12,8 @@ pub struct Stupid {
 	pub speed : f32,
 	pub frame : u8,
 	pub timer : u8,
+	pub hit_timer: u8,
+
 
 }
 
@@ -25,26 +28,35 @@ impl Stupid {
 			heigth : 30.0,
 			life : 1,
 			texture : texture,
-			speed : 2.0 ,
+			speed : 4.0 ,
 			frame : 0,
 			timer : 0,
+			hit_timer: 0,
 		}
 	}
 }
 
 impl MasterEnemy for Stupid {
 	
-	fn update(&mut self) {
+	fn update(&mut self) -> Option<Vec<ProtoBullet>>{
 		self.x = self.x - self.speed;
+		None
 	}
 
 	fn draw(&mut self) {
+
+		let color = if self.hit_timer > 0 {
+			self.hit_timer -= 1;
+			RED
+		} else {
+			WHITE
+		};
 
 		draw_texture_ex(
 			&self.texture,
 			self.x,
 			self.y,
-			WHITE,
+			color,
 			DrawTextureParams {
 				source: Some(Rect::new(
 					self.frame as f32 * self.width,0.0,
@@ -68,8 +80,13 @@ impl MasterEnemy for Stupid {
 
 	fn is_hit(&mut self, x: f32, y: f32) -> bool { 
 
+		if self.life == 0 {
+			return false;
+		}
+
 		if self.x < x && x < (self.x + self.width) && self.y < y && y < (self.y + self.heigth) {
 			self.life = self.life -1;
+			self.hit_timer = 10;
 			return true;
 		}
 		return false;

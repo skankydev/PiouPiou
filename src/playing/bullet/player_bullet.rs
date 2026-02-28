@@ -4,31 +4,38 @@ use macroquad::prelude::*;
 pub struct PlayerBullet { 
 	pub x : f32,
 	pub y : f32,
+	pub dx: f32,
+	pub dy: f32,
 	pub width : f32,
 	pub heigth : f32,
 	pub active : bool,
 	pub texture: Texture2D,
-	pub speed : f32,
 	pub frame : u8,
 	pub timer : u8,
+	pub angle : f32,
+	//pub speed : f32,
 
 }
 
 
 impl PlayerBullet {
 
-	pub fn new(x:f32,y:f32,texture:Texture2D) -> Self {
-		
+	pub fn new(x:f32,y:f32,texture:Texture2D,angle:f32) -> Self {
+		let angle_rad = angle.to_radians();
+		let speed:f32 =  3.0;
 		PlayerBullet {
 			x : x,
 			y : y,
+			dx: angle_rad.cos() * speed,
+			dy: angle_rad.sin() * speed,
 			width :17.0,
 			heigth : 9.0,
 			active : true,
 			texture : texture,
-			speed : 3.0 ,
 			frame : 0,
 			timer : 0,
+			//speed : speed ,
+			angle : angle_rad
 		}
 	}
 }
@@ -37,11 +44,18 @@ impl MasterBullet for PlayerBullet {
 
 	
 	fn update(&mut self) {
-		self.x = self.x + self.speed;
-
+		self.x += self.dx;
+		self.y += self.dy;
+		if self.x > screen_width() || self.x < 0.0 || self.y > screen_height() || self.y < 0.0 {
+			self.active = false;
+		}
 	}
 
 	fn draw(&mut self) {
+
+		let cx = self.x + self.width / 2.0;
+		let cy = self.y + self.heigth / 2.0;
+
 
 		draw_texture_ex(
 			&self.texture,
@@ -53,6 +67,8 @@ impl MasterBullet for PlayerBullet {
 					self.frame as f32 * self.width,0.0,
 					self.width,self.heigth,
 				)),
+				rotation: self.angle,
+            	pivot: Some(vec2(cx, cy)),
 				..Default::default()
 			},
 		);
@@ -65,7 +81,6 @@ impl MasterBullet for PlayerBullet {
 				self.frame = 0;
 			}
 		}
-
 	}
 
 

@@ -1,7 +1,9 @@
 
+use crate::playing::bullet::proto_bullet::ProtoBullet;
+
 pub trait MasterEnemy {
 
-	fn update(&mut self);
+	fn update(&mut self) -> Option<Vec<ProtoBullet>>;
 	fn draw(&mut self);
 	fn is_hit(&mut self,x:f32,y:f32) -> bool;
 	fn get_x(&self) -> f32;

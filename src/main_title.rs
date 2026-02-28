@@ -67,7 +67,7 @@ impl MainTitle {
 		}
 
 		//GameState
-		if is_key_pressed(KeyCode::Enter) {
+		if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) {
 			return Some(result[self.selected  as usize].clone());
 		}
 		None
