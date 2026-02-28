@@ -1,11 +1,14 @@
-use crate::playing::bullet::proto_bullet::ProtoBullet;
 use macroquad::prelude::*;
+
+use crate::playing::proto_player::ProtoPlayer;
+use crate::playing::bullet::proto_bullet::ProtoBullet;
 use crate::game_state::GameState;
 
 pub struct Player {
 	pub x : f32,
 	pub y : f32,
 	pub speed : f32,
+	pub score: u32,
 	pub screen_width : f32,
 	pub screen_height : f32,
 	pub width : f32,
@@ -21,27 +24,33 @@ pub struct Player {
 	pub timer: u8,
 	pub old_y : f32,
 	pub shoot_timer: f32,
+	pub shoot_level: u8,
 	pub shoot_cooldown: f32,
 	pub hit_timer: u8,
 
 }
 
 impl Player {
-	pub async  fn new(screen_width:f32,screen_height:f32) -> Self {
+
+	pub async  fn new(proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/player/player.png").await.unwrap();
 		let texture_life = load_texture("assets/player/life.png").await.unwrap();
 		let exhaust_high = load_texture("assets/player/exhaust_high.png").await.unwrap();
 		let exhaust_low = load_texture("assets/player/exhaust_low.png").await.unwrap();
 
 		Player {
+			speed: proto.speed,
+			life: proto.life,
+			shoot_cooldown: proto.shoot_cooldown,
+			shoot_level: proto.shoot_level,
+			score: proto.score,
 			x: 50.0,
-			y: screen_height / 2.0,
-			speed: 2.0,
-			screen_width : screen_width,
-			screen_height : screen_height,
+			y: screen_height() / 2.0,
+			old_y : screen_height() / 2.0,
+			screen_width : screen_width(),
+			screen_height : screen_height(),
 			width : 175.0,
 			heigth : 75.0,
-			life : 5,
 			frame : 3,
 			texture,
 			texture_life,
@@ -50,9 +59,7 @@ impl Player {
 			is_high: false,
 			exhaust : 0,
 			timer : 0,
-			old_y : screen_height / 2.0,
 			shoot_timer:0.0,
-			shoot_cooldown:0.2,
 			hit_timer: 0,
 		}
 	}
@@ -91,10 +98,14 @@ impl Player {
 				self.shoot_timer = 0.0;
 				let mut bullets : Vec<ProtoBullet> = Vec::new();
 				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 0.0));
-				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 15.0));
-				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 30.0));
-				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -15.0));
-				//bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -30.0));
+				if self.shoot_level > 1 {
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 15.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -15.0));
+				}
+				if self.shoot_level > 2 {
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 30.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -30.0));
+				}
 				return Some(bullets);
 			}
 
@@ -181,12 +192,8 @@ impl Player {
 		return false;
 	}
 
-/*
-	fn get_x(&self) -> f32 {
-		return self.x;
+	pub fn add_score(&mut self,add:u32){
+		self.score += add;
 	}
 
-	fn get_y(&self) -> f32 {
-		return self.y;
-	}*/
 }

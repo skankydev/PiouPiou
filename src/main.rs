@@ -1,8 +1,14 @@
 mod config;
 mod game;
 mod game_state;
+
 mod main_title;
+mod game_over;
+mod victory;
+mod congratulations;
+
 mod playing;
+mod levels;
 
 use game::Game;
 use config::window_conf;

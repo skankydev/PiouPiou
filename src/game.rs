@@ -1,29 +1,43 @@
-//use std::sync::{Arc, Mutex};
-//use std::thread;
+
+use crate::playing::proto_player::ProtoPlayer;
+use crate::congratulations::Congratulations;
 use crate::playing::playing::Playing;
 use macroquad::prelude::*;
 
+use crate::victory::Victory;
 use crate::main_title::MainTitle;
+use crate::game_over::GameOver;
 use crate::game_state::GameState;
 
+use crate::levels::level_desert::level_desert;
+use crate::levels::level_moon::level_moon;
+use crate::levels::level_skies::level_skies;
+use crate::levels::level_forest::level_forest;
 
 pub struct Game {
 	pub state: GameState,
 	pub main_title: Option<MainTitle>,
 	pub playing: Option<Playing>,
-	/*pub thread_handle: Option<thread::JoinHandle<()>>,
-	pub running: Arc<Mutex<bool>>,*/
+	pub game_over: Option<GameOver>,
+	pub victory: Option<Victory>,
+	pub congratulations: Option<Congratulations>,
+	pub proto:ProtoPlayer,
+	pub level_index: usize,
 }
 
 impl Game {
 
 	pub fn new() -> Self {
+
 		Game {
 			state: GameState::MainMenu,
 			main_title: None,
 			playing:None,
-			/*thread_handle: None,
-			running: Arc::new(Mutex::new(false)),*/
+			game_over:None,
+			victory:None,
+			congratulations:None,
+			level_index:0,
+			proto:ProtoPlayer::new(),
 		}
 	}
 
@@ -31,11 +45,53 @@ impl Game {
 		match self.state {
 			GameState::MainMenu => {
 				self.main_title = Some(MainTitle::new());
+				self.game_over = None;
+				self.victory = None;
+				self.playing = None;
+				self.congratulations = None;
+				self.level_index = 0;
+				self.proto = ProtoPlayer::new();
 			},
 			GameState::Playing => {
 				self.main_title = None;
-				self.playing = Some(Playing::new(screen_width(),screen_height()).await);
-				println!("rien");
+				self.game_over = None;
+				self.victory = None;
+				self.congratulations = None;
+
+				let newlevel =  match self.level_index {
+					0 => level_forest(),
+					1 => level_desert(),
+					2 => level_skies(),
+					_ => level_moon(),
+				};
+				self.playing = Some(Playing::new(newlevel,&self.proto).await);
+			},
+			GameState::GameOver => {
+				self.main_title = None;
+				self.playing = None;
+				self.congratulations = None;
+				self.victory = None;
+				self.game_over = Some(GameOver::new());
+				self.level_index = 0;
+				self.proto = ProtoPlayer::new();
+			},
+			GameState::Victory => {
+				self.main_title = None;
+				self.game_over = None;
+				self.victory = Some(Victory::new());
+				self.playing = None;
+				self.congratulations = None;
+
+			},
+			GameState::Credit => {
+				self.main_title = None;
+				self.game_over = None;
+				self.victory = None;
+				self.playing = None;
+				self.congratulations = Some(Congratulations::new());
+				self.level_index = 0;
+				self.proto = ProtoPlayer::new();
+
 			},
 			GameState::Quite => {
 				println!("quite");
@@ -48,31 +104,6 @@ impl Game {
 		}
 	}
 
-	/*pub fn run_main_menu(&mut self){
-		*self.running.lock().unwrap() = true;
-		let state_clone = Arc::clone(&self.main_title.state);
-		let running_clone = Arc::clone(&self.running);
-
-		self.thread_handle = Some(thread::spawn(move || {
-			loop {
-				if !*running_clone.lock().unwrap() {
-					break;
-				}
-				let mut s = state_clone.lock().unwrap();
-				s.update();
-				drop(s);
-				thread::sleep(std::time::Duration::from_millis(16));
-			}
-		}));
-	}
-
-	pub fn stop(&mut self) {
-		*self.running.lock().unwrap() = false;
-		if let Some(handle) = self.thread_handle.take() {
-			handle.join().unwrap();
-		}
-	}*/
-
 	pub async fn draw(&mut self) {
 		clear_background(BLACK);
 		match self.state {
@@ -83,16 +114,51 @@ impl Game {
 						self.start().await;
 					}
 				}
+
 			},
 			GameState::Playing => {
 				if let Some(playing) = &mut self.playing {
 					playing.update().await;
 					if let Some(new_state) = playing.draw() {
 						self.state = new_state;
+						if self.state == GameState::Victory {
+
+							self.proto = playing.get_proto_player();
+							self.level_index += 1;
+							if self.level_index == 4 {
+								self.state = GameState::Credit;
+							}
+						}
 						self.start().await;
 					}
 				}
 			},
+			GameState::Victory => {
+				if let Some(vic) = &mut self.victory {
+					if let Some(new_state) = vic.draw() {
+						self.state = new_state;
+						self.start().await;
+					}
+				}
+
+			},
+			GameState::Credit => {
+				if let Some(congrat) = &mut self.congratulations {
+					if let Some(new_state) = congrat.draw() {
+						self.state = new_state;
+						self.start().await;
+					}
+				}
+				
+			}
+			GameState::GameOver => {
+				if let Some(go) = &mut self.game_over {
+					if let Some(new_state) = go.draw() {
+						self.state = new_state;
+						self.start().await;
+					}
+				}
+			}
 			_ => {
 				println!("Draw : not use {:?}", self.state);
 				std::process::exit(0);

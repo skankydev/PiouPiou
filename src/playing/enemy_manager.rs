@@ -1,6 +1,7 @@
 
 use macroquad::prelude::*;
 
+use crate::levels::wave::Wave;
 use crate::playing::enemy::master_enemy::MasterEnemy;
 use crate::playing::boom::Boom;
 use crate::playing::enemy::stupid::Stupid;
@@ -10,11 +11,20 @@ use crate::playing::enemy::tanker::Tanker;
 
 use crate::playing::bullet::proto_bullet::ProtoBullet;
 
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum EnemyType {
+	Stupid,
+	Drunk,
+	Basic,
+	Tanker,
+}
+
 pub struct EnemyManager {
 	pub enemies: Vec<Box<dyn MasterEnemy>>,
 	pub explosions: Vec<Boom>,
-	pub timer: f32,
-	pub spawn_interval: f32, // en secondes
+	pub waves:  Vec<Wave>,
+    pub wave_index: usize,
+    pub level_timer: f32,
 	pub stupid_texture: Texture2D,
 	pub drunk_texture: Texture2D,
 	pub explosion_texture: Texture2D,
@@ -24,17 +34,20 @@ pub struct EnemyManager {
 
 impl EnemyManager {
 
-	pub async fn new() -> Self {
+	pub async fn new(waves: Vec<Wave>) -> Self {
 		let stupid_texture = load_texture("assets/enemies/stupid.png").await.unwrap();
 		let drunk_texture = load_texture("assets/enemies/drunk.png").await.unwrap();
 		let tanker_texture = load_texture("assets/enemies/tanker.png").await.unwrap();
 		let basic_texture = load_texture("assets/enemies/basic.png").await.unwrap();
 		let explosion_texture = load_texture("assets/enemies/boom.png").await.unwrap();
+
+
 		EnemyManager {
 			enemies: Vec::new(),
 			explosions: Vec::new(),
-			timer: 0.0,
-			spawn_interval: 2.0,
+			waves,
+			wave_index: 0,
+        	level_timer: 0.0,
 			stupid_texture,
 			drunk_texture,
 			explosion_texture,
@@ -44,15 +57,22 @@ impl EnemyManager {
 	}
 
 	pub fn update(&mut self) -> Option<Vec<ProtoBullet>> {
-		self.timer += get_frame_time(); 
-		if self.timer >= self.spawn_interval {
-			self.timer = 0.0;
+		self.level_timer += get_frame_time(); 
+		if self.wave_index < self.waves.len() && self.level_timer >= self.waves[self.wave_index].timer {
 			
-			let y = rand::gen_range(0.0, screen_height() - 52.0);
-			//self.enemies.push(Box::new(Stupid::new(screen_width(), y, self.stupid_texture.clone())));
-			//self.enemies.push(Box::new(Drunk::new(screen_width(), y, self.drunk_texture.clone())));
-			//self.enemies.push(Box::new(Tanker::new(screen_width(), y, self.tanker_texture.clone())));
-			self.enemies.push(Box::new(Basic::new(screen_width(), y, self.basic_texture.clone())));
+			for event in &self.waves[self.wave_index].events {
+				let enemy: Box<dyn MasterEnemy> = match event.enemy_type {
+					EnemyType::Stupid => Box::new(Stupid::new(screen_width(), event.y, self.stupid_texture.clone()) ),
+					EnemyType::Drunk   => Box::new(Drunk::new(screen_width(), event.y, self.drunk_texture.clone()) ),
+					EnemyType::Tanker => Box::new(Tanker::new(screen_width(), event.y, self.tanker_texture.clone()) ),
+					EnemyType::Basic  => Box::new(Basic::new(screen_width(), event.y, self.basic_texture.clone()) ),
+				};
+
+				self.enemies.push(enemy);
+	        
+			}
+
+			self.wave_index += 1;
 		}
 
 		let mut bullets : Vec<ProtoBullet> = Vec::new();
@@ -84,5 +104,12 @@ impl EnemyManager {
 		for boom in &mut self.explosions {
 			boom.draw();
 		}
+	}
+
+	pub fn is_victory(&self) -> bool {
+		if self.wave_index == self.waves.len() && self.enemies.is_empty() && self.explosions.is_empty() {
+			return true;
+		}
+		return false;
 	}
 }
