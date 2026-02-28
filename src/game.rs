@@ -64,7 +64,7 @@ impl Game {
 					2 => level_skies(),
 					_ => level_moon(),
 				};
-				self.playing = Some(Playing::new(newlevel,&self.proto).await);
+				self.playing = Some(Playing::new(newlevel,self.proto).await);
 			},
 			GameState::GameOver => {
 				self.main_title = None;

@@ -1,5 +1,5 @@
 use crate::playing::background::BackgroundType;
-use crate::playing::enemy_manager::EnemyType;
+use crate::playing::enemy::master_enemy::EnemyType;
 use crate::levels::level::Level;
 use crate::levels::wave::Wave;
 use crate::levels::spawn_event::SpawnEvent;

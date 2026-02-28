@@ -1,6 +1,6 @@
 
 
-use crate::playing::enemy_manager::EnemyType;
+use crate::playing::enemy::master_enemy::EnemyType;
 
 
 pub struct SpawnEvent {

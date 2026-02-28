@@ -1,6 +1,7 @@
 mod config;
 mod game;
 mod game_state;
+mod utils;
 
 mod main_title;
 mod game_over;

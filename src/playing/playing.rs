@@ -21,7 +21,7 @@ pub struct Playing {
 
 impl Playing {
 	
-	pub async fn new(level:Level,proto: &ProtoPlayer) -> Self {
+	pub async fn new(level:Level,proto: ProtoPlayer) -> Self {
 		let background = match level.background_type {
 			BackgroundType::Desert => Background::new_desert().await,
 			BackgroundType::Moon   => Background::new_moon().await,
@@ -55,12 +55,21 @@ impl Playing {
 			}
 		}
 
-		//eney bullet
+		//enemy bullet
 		for bullet in &mut self.bullet_manager.bullets_enemy {
 			if self.player.is_hit(bullet.get_x(), bullet.get_y()) {
 				bullet.set_out();
 			}
 		}
+
+		//drop
+		for drop in &mut self.enemy_manager.drops {
+			//is_collected(&mut self, px: f32, py: f32, pw: f32, ph: f32)
+			if drop.is_collected(self.player.x,self.player.y,self.player.width,self.player.heigth) {
+				self.player.add_money(drop.get_value());
+			}
+		}
+
 
 
 		if let Some(mut bullet_enemy) = self.enemy_manager.update(){

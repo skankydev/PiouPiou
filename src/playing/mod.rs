@@ -10,3 +10,4 @@ pub mod boom;
 
 pub mod enemy;
 pub mod bullet;
+pub mod drop;

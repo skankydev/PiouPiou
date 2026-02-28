@@ -1,5 +1,15 @@
 
+use crate::playing::drop::master_drop::DropType;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
+
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum EnemyType {
+	Stupid,
+	Drunk,
+	Basic,
+	Tanker,
+}
+
 
 pub trait MasterEnemy {
 
@@ -9,5 +19,6 @@ pub trait MasterEnemy {
 	fn get_x(&self) -> f32;
 	fn get_y(&self) -> f32;
 	fn is_dead(&self) -> bool;
+	fn get_drop(&self) -> Option<(DropType, u8)>;
 
 }

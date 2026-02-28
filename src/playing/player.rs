@@ -9,6 +9,7 @@ pub struct Player {
 	pub y : f32,
 	pub speed : f32,
 	pub score: u32,
+	pub money: u32,
 	pub screen_width : f32,
 	pub screen_height : f32,
 	pub width : f32,
@@ -19,8 +20,10 @@ pub struct Player {
 	pub texture_life: Texture2D,
 	pub exhaust_high: Texture2D,
 	pub exhaust_low: Texture2D,
+	pub gold_texture: Texture2D,
 	pub is_high : bool,
 	pub exhaust : u8,
+	pub frame_gold : u8,
 	pub timer: u8,
 	pub old_y : f32,
 	pub shoot_timer: f32,
@@ -32,11 +35,12 @@ pub struct Player {
 
 impl Player {
 
-	pub async  fn new(proto: &ProtoPlayer) -> Self {
+	pub async  fn new(proto: ProtoPlayer) -> Self {
 		let texture = load_texture("assets/player/player.png").await.unwrap();
 		let texture_life = load_texture("assets/player/life.png").await.unwrap();
 		let exhaust_high = load_texture("assets/player/exhaust_high.png").await.unwrap();
 		let exhaust_low = load_texture("assets/player/exhaust_low.png").await.unwrap();
+		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
 
 		Player {
 			speed: proto.speed,
@@ -44,23 +48,26 @@ impl Player {
 			shoot_cooldown: proto.shoot_cooldown,
 			shoot_level: proto.shoot_level,
 			score: proto.score,
+			money: proto.money,
 			x: 50.0,
 			y: screen_height() / 2.0,
 			old_y : screen_height() / 2.0,
 			screen_width : screen_width(),
 			screen_height : screen_height(),
 			width : 175.0,
-			heigth : 75.0,
+			heigth : 60.0,
 			frame : 3,
 			texture,
 			texture_life,
 			exhaust_high,
 			exhaust_low,
+			gold_texture,
 			is_high: false,
 			exhaust : 0,
 			timer : 0,
 			shoot_timer:0.0,
 			hit_timer: 0,
+			frame_gold:0,
 		}
 	}
 
@@ -97,14 +104,14 @@ impl Player {
 			if self.shoot_timer >= self.shoot_cooldown {
 				self.shoot_timer = 0.0;
 				let mut bullets : Vec<ProtoBullet> = Vec::new();
-				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 0.0));
+				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, 0.0));
 				if self.shoot_level > 1 {
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 15.0));
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -15.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, 15.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, -15.0));
 				}
 				if self.shoot_level > 2 {
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , 30.0));
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 5.0 , -30.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, 30.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, -30.0));
 				}
 				return Some(bullets);
 			}
@@ -141,7 +148,7 @@ impl Player {
 		draw_texture_ex(
 			&exhaust_texture,
 			self.x - 10.0, 
-			self.y + 75.0 / 2.0 - 7.0,
+			self.y + 60.0 / 2.0 - 7.0,
 			WHITE,
 			DrawTextureParams {
 				source: Some(Rect::new(
@@ -152,7 +159,29 @@ impl Player {
 			},
 		);
 		
-		//draw_rectangle_lines(self.x + 10.0, self.y + 10.0, self.width - 25.0, self.heigth - 20.0, 1.0, RED);
+		draw_rectangle_lines(self.x, self.y, self.width, self.heigth, 1.0, RED);
+
+
+
+		for i in 0..self.life {
+			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
+		}
+
+		draw_texture_ex(
+			&self.gold_texture,
+			10.0, 
+			25.0,
+			WHITE,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.frame_gold as f32 * 18.0,0.0,
+					18.0,25.0,
+				)),
+				..Default::default()
+			},
+		);
+		let text = format!(" : {}", self.money);
+		draw_text(&text, 30.0, 40.0, 18.0, BLACK);
 
 		self.timer += 1;
 		if self.timer >= 15 {
@@ -164,12 +193,13 @@ impl Player {
 				self.frame = if self.frame > 0 { self.frame - 1 } else { 0 };
 			} else {
 				if self.frame < 3 { self.frame += 1; }
-    			else if self.frame > 3 { self.frame -= 1; }
+				else if self.frame > 3 { self.frame -= 1; }
 			}
-		}
 
-		for i in 0..self.life {
-			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
+			self.frame_gold += 1;
+			if self.frame_gold > 5 {
+				self.frame_gold = 0;
+			}
 		}
 
 		if self.life == 0 {
@@ -194,6 +224,10 @@ impl Player {
 
 	pub fn add_score(&mut self,add:u32){
 		self.score += add;
+	}
+
+	pub fn add_money(&mut self,value:u32){
+		self.money += value;
 	}
 
 }

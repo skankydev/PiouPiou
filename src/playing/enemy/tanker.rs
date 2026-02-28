@@ -1,6 +1,7 @@
 use macroquad::prelude::*;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
 use crate::playing::enemy::master_enemy::MasterEnemy;
+use crate::playing::drop::master_drop::DropType;
 
 pub struct Tanker { 
 	pub x : f32,
@@ -121,4 +122,6 @@ impl MasterEnemy for Tanker {
 	fn is_dead(&self) -> bool {
 		return self.life <= 0;
 	}
+
+	fn get_drop(&self) -> Option<(DropType, u8)> { Some((DropType::Silver, 3)) }
 }

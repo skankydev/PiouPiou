@@ -3,6 +3,7 @@ use crate::playing::player::Player;
 
 pub struct ProtoPlayer {
     pub score: u32,
+	pub money: u32,
     pub speed : f32,
 	pub life : u8,
 	pub shoot_cooldown: f32,
@@ -17,6 +18,7 @@ impl ProtoPlayer {
 			life:5,
 			shoot_cooldown:0.4,
 			shoot_level:1,
+			money:0,
 		}
 
 	}
@@ -28,6 +30,7 @@ impl ProtoPlayer {
 			life: player.life,
 			shoot_cooldown: player.shoot_cooldown,
 			shoot_level: player.shoot_level,
+			money:player.money,
 		}
 	}
 }

@@ -1,6 +1,7 @@
-use crate::playing::bullet::proto_bullet::ProtoBullet;
 use macroquad::prelude::*;
 use crate::playing::enemy::master_enemy::MasterEnemy;
+use crate::playing::drop::master_drop::DropType;
+use crate::playing::bullet::proto_bullet::ProtoBullet;
 
 pub struct Drunk { 
 	pub x : f32,
@@ -124,4 +125,6 @@ impl MasterEnemy for Drunk {
 	fn is_dead(&self) -> bool {
 		return self.life <= 0;
 	}
+
+	fn get_drop(&self) -> Option<(DropType, u8)> { Some((DropType::Silver, 1)) }
 }

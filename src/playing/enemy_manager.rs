@@ -3,33 +3,36 @@ use macroquad::prelude::*;
 
 use crate::levels::wave::Wave;
 use crate::playing::enemy::master_enemy::MasterEnemy;
+use crate::playing::enemy::master_enemy::EnemyType;
+
 use crate::playing::boom::Boom;
 use crate::playing::enemy::stupid::Stupid;
 use crate::playing::enemy::basic::Basic;
 use crate::playing::enemy::drunk::Drunk;
 use crate::playing::enemy::tanker::Tanker;
 
+use crate::playing::drop::master_drop::MasterDrop;
+use crate::playing::drop::master_drop::DropType;
+use crate::playing::drop::gold_drop::GoldDrop;
+use crate::playing::drop::silver_drop::SilverDrop;
+
 use crate::playing::bullet::proto_bullet::ProtoBullet;
 
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub enum EnemyType {
-	Stupid,
-	Drunk,
-	Basic,
-	Tanker,
-}
 
 pub struct EnemyManager {
 	pub enemies: Vec<Box<dyn MasterEnemy>>,
+	pub drops: Vec<Box<dyn MasterDrop>>,
 	pub explosions: Vec<Boom>,
 	pub waves:  Vec<Wave>,
-    pub wave_index: usize,
-    pub level_timer: f32,
+	pub wave_index: usize,
+	pub level_timer: f32,
 	pub stupid_texture: Texture2D,
 	pub drunk_texture: Texture2D,
 	pub explosion_texture: Texture2D,
 	pub tanker_texture:Texture2D,
 	pub basic_texture:Texture2D,
+	pub gold_texture:Texture2D,
+	pub silver_texture:Texture2D,
 }
 
 impl EnemyManager {
@@ -41,18 +44,23 @@ impl EnemyManager {
 		let basic_texture = load_texture("assets/enemies/basic.png").await.unwrap();
 		let explosion_texture = load_texture("assets/enemies/boom.png").await.unwrap();
 
+		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
+		let silver_texture = load_texture("assets/drop/silver.png").await.unwrap();
 
 		EnemyManager {
 			enemies: Vec::new(),
 			explosions: Vec::new(),
+			drops: Vec::new(),
 			waves,
 			wave_index: 0,
-        	level_timer: 0.0,
+			level_timer: 0.0,
 			stupid_texture,
 			drunk_texture,
 			explosion_texture,
 			tanker_texture,
 			basic_texture,
+			gold_texture,
+			silver_texture,
 		}
 	}
 
@@ -63,13 +71,13 @@ impl EnemyManager {
 			for event in &self.waves[self.wave_index].events {
 				let enemy: Box<dyn MasterEnemy> = match event.enemy_type {
 					EnemyType::Stupid => Box::new(Stupid::new(screen_width(), event.y, self.stupid_texture.clone()) ),
-					EnemyType::Drunk   => Box::new(Drunk::new(screen_width(), event.y, self.drunk_texture.clone()) ),
+					EnemyType::Drunk  => Box::new(Drunk::new(screen_width(), event.y, self.drunk_texture.clone()) ),
 					EnemyType::Tanker => Box::new(Tanker::new(screen_width(), event.y, self.tanker_texture.clone()) ),
 					EnemyType::Basic  => Box::new(Basic::new(screen_width(), event.y, self.basic_texture.clone()) ),
 				};
 
 				self.enemies.push(enemy);
-	        
+			
 			}
 
 			self.wave_index += 1;
@@ -84,11 +92,28 @@ impl EnemyManager {
 			}
 
 			if enemy.is_dead() {
-				self.explosions.push(Boom::new(enemy.get_x(),enemy.get_y() - 37.50,self.explosion_texture.clone()))
+				self.explosions.push(Boom::new(enemy.get_x(),enemy.get_y() - 37.50,self.explosion_texture.clone()));
+
+				if let Some((drop_type, count)) = enemy.get_drop() {
+					for i in 0..count {
+						let drop_x = enemy.get_x()+(30.0 * i as f32);
+						let drop_y = enemy.get_y() + (i%2) as f32 * 30.0;
+						match drop_type {
+							DropType::Gold   => self.drops.push(Box::new(GoldDrop::new(drop_x, drop_y, self.gold_texture.clone()))),
+							DropType::Silver => self.drops.push(Box::new(SilverDrop::new(drop_x, drop_y, self.silver_texture.clone()))),
+						}
+					}
+				}
 			}
 		}
+
+		for drop in &mut self.drops {
+			drop.update();
+		}
+
 		self.enemies.retain(|e| e.get_x() > -200.0 && !e.is_dead());
 		self.explosions.retain(|e| e.is_not_over);
+		self.drops.retain(|e| e.is_not_out());
 
 		if !bullets.is_empty() {
 			return Some(bullets);
@@ -100,6 +125,9 @@ impl EnemyManager {
 	pub fn draw(&mut self) {
 		for enemy in &mut self.enemies {
 			enemy.draw();
+		}
+		for drop in &mut self.drops {
+			drop.draw();
 		}
 		for boom in &mut self.explosions {
 			boom.draw();

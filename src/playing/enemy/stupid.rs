@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::playing::drop::master_drop::DropType;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
 use crate::playing::enemy::master_enemy::MasterEnemy;
 
@@ -13,8 +14,6 @@ pub struct Stupid {
 	pub frame : u8,
 	pub timer : u8,
 	pub hit_timer: u8,
-
-
 }
 
 impl Stupid {
@@ -103,4 +102,6 @@ impl MasterEnemy for Stupid {
 	fn is_dead(&self) -> bool {
 		return self.life <= 0;
 	}
+
+	fn get_drop(&self) -> Option<(DropType, u8)> { Some((DropType::Gold, 2)) }
 }
