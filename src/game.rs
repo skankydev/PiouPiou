@@ -78,7 +78,7 @@ impl Game {
 			GameState::Victory => {
 				self.main_title = None;
 				self.game_over = None;
-				self.victory = Some(Victory::new());
+				self.victory = Some(Victory::new(self.proto).await);
 				self.playing = None;
 				self.congratulations = None;
 
@@ -136,6 +136,7 @@ impl Game {
 			GameState::Victory => {
 				if let Some(vic) = &mut self.victory {
 					if let Some(new_state) = vic.draw() {
+						self.proto = vic.get_proto_player();
 						self.state = new_state;
 						self.start().await;
 					}

@@ -10,6 +10,7 @@ mod congratulations;
 
 mod playing;
 mod levels;
+mod shop;
 
 use game::Game;
 use config::window_conf;

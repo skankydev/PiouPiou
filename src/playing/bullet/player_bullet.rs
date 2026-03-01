@@ -68,7 +68,7 @@ impl MasterBullet for PlayerBullet {
 					self.width,self.heigth,
 				)),
 				rotation: self.angle,
-            	pivot: Some(vec2(cx, cy)),
+				pivot: Some(vec2(cx, cy)),
 				..Default::default()
 			},
 		);

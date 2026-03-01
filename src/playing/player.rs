@@ -29,6 +29,7 @@ pub struct Player {
 	pub shoot_timer: f32,
 	pub shoot_level: u8,
 	pub shoot_cooldown: f32,
+	pub roket_level:u8,
 	pub hit_timer: u8,
 
 }
@@ -49,6 +50,7 @@ impl Player {
 			shoot_level: proto.shoot_level,
 			score: proto.score,
 			money: proto.money,
+			roket_level: proto.roket_level,
 			x: 50.0,
 			y: screen_height() / 2.0,
 			old_y : screen_height() / 2.0,
@@ -104,14 +106,14 @@ impl Player {
 			if self.shoot_timer >= self.shoot_cooldown {
 				self.shoot_timer = 0.0;
 				let mut bullets : Vec<ProtoBullet> = Vec::new();
-				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, 0.0));
+				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 0.0));
 				if self.shoot_level > 1 {
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, 15.0));
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, -15.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 15.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -15.0));
 				}
 				if self.shoot_level > 2 {
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, 30.0));
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0, -30.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 30.0));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -30.0));
 				}
 				return Some(bullets);
 			}
@@ -159,9 +161,7 @@ impl Player {
 			},
 		);
 		
-		draw_rectangle_lines(self.x, self.y, self.width, self.heigth, 1.0, RED);
-
-
+		//draw_rectangle_lines(self.x, self.y, self.width, self.heigth, 1.0, RED);
 
 		for i in 0..self.life {
 			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
