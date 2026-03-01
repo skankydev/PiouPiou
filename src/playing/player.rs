@@ -29,7 +29,9 @@ pub struct Player {
 	pub shoot_timer: f32,
 	pub shoot_level: u8,
 	pub shoot_cooldown: f32,
+	pub roket_timer: f32,
 	pub roket_level:u8,
+	pub roket_cooldown: f32,
 	pub hit_timer: u8,
 
 }
@@ -68,14 +70,17 @@ impl Player {
 			exhaust : 0,
 			timer : 0,
 			shoot_timer:0.0,
+			roket_timer:0.0,
+			roket_cooldown:1.5,
 			hit_timer: 0,
 			frame_gold:0,
 		}
 	}
 
-	pub fn update(&mut self) -> Option<Vec<ProtoBullet>> {
+	pub fn update(&mut self) -> Option<(Vec<ProtoBullet> , bool)> {
 		self.old_y = self.y;
 		self.shoot_timer += get_frame_time();
+		
 
 		if is_key_down(KeyCode::Right) {
 			self.x += self.speed;
@@ -115,9 +120,20 @@ impl Player {
 					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 30.0));
 					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -30.0));
 				}
-				return Some(bullets);
+				return Some((bullets,false));
 			}
-
+			if self.roket_level > 0 {
+				self.roket_timer += get_frame_time();
+				if self.roket_timer > self.roket_cooldown {
+					self.roket_timer = 0.0;
+					let mut bullets : Vec<ProtoBullet> = Vec::new();
+					bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y + self.heigth + 2.0 ,false));
+					if self.roket_level > 1 {
+						bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y - 2.0 ,true));
+					}
+					return Some((bullets,true));
+				}
+			}
 		}
 		None
 	}

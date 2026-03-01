@@ -55,6 +55,26 @@ impl Playing {
 			}
 		}
 
+		for bullet in &mut self.bullet_manager.bullets_roket {
+			for enemy in &mut self.enemy_manager.enemies {
+				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
+					bullet.set_out();
+					self.player.add_score(50);
+				}
+			}
+		}
+
+		for (i, roket) in self.bullet_manager.bullets_roket.iter_mut().enumerate() {
+			if let Some(enemy) = self.enemy_manager.enemies.get(i) {
+				roket.set_target(
+					enemy.get_x() + enemy.get_width() / 2.0,
+					enemy.get_y() + enemy.get_height() / 2.0,
+				);
+			} else {
+				roket.set_target(screen_width() + 100.0, roket.get_y());
+			}
+		}
+
 		//enemy bullet
 		for bullet in &mut self.bullet_manager.bullets_enemy {
 			if self.player.is_hit(bullet.get_x(), bullet.get_y()) {
@@ -81,8 +101,12 @@ impl Playing {
 			self.bullet_manager.add_enemy_bullet(bullet_enemy);
 		}
 
-		if let Some(new_bullet) = self.player.update() {
-			self.bullet_manager.add_player_bullet(new_bullet);
+		if let Some((new_bullet,is_roket)) = self.player.update() {
+			if is_roket {
+				self.bullet_manager.add_player_roket(new_bullet);
+			}else{
+				self.bullet_manager.add_player_bullet(new_bullet);
+			}
 		}
 		
 		self.is_victory = self.enemy_manager.is_victory() && self.bullet_manager.bullets_enemy.is_empty();

@@ -15,39 +15,76 @@ pub struct RoketBullet {
 	pub frame : u8,
 	pub timer : u8,
 	pub angle : f32,
+	pub topdown : bool,
+	pub speed: f32,
+	pub launch_timer: f32,
+	pub launch_delay: f32,
+	pub target_x: f32,
+	pub target_y: f32,
 	//pub speed : f32,
 
 }
 
 
+/*
+let target_angle = (target_y - self.y).atan2(target_x - self.x);
+// ajuste doucement
+self.angle += (target_angle - self.angle) * 0.1;
+// puis dx/dy depuis l'angle
+self.dx = self.angle.cos() * self.speed;
+self.dy = self.angle.sin() * self.speed;
+*/
+
 impl RoketBullet {
 
-	pub fn new(x:f32,y:f32,texture:Texture2D,angle:f32) -> Self {
-		let angle_rad = angle.to_radians();
-		let speed:f32 =  3.0;
+	pub fn new(x:f32,y:f32,texture:Texture2D,topdown:bool) -> Self {
+		let angle_rad = (0.0_f32).to_radians();
+		let speed:f32 =  4.0;
 		RoketBullet {
 			x : x,
 			y : y,
 			dx: angle_rad.cos() * speed,
 			dy: angle_rad.sin() * speed,
-			width :17.0,
-			heigth : 9.0,
+			width : 15.0,
+			heigth : 28.0,
 			active : true,
 			texture : texture,
 			frame : 0,
 			timer : 0,
-			//speed : speed ,
-			angle : angle_rad
+			angle : angle_rad,
+			speed : speed,
+			topdown:topdown,
+			launch_timer : 0.0,
+			launch_delay : 0.5,
+			target_x : 0.0,
+			target_y : 0.0,
 		}
 	}
+
+
 }
 
 impl MasterBullet for RoketBullet {
 
 	
 	fn update(&mut self) {
-		self.x += self.dx;
-		self.y += self.dy;
+		self.launch_timer += get_frame_time();
+	
+		if self.launch_timer < self.launch_delay {
+			self.y += if self.topdown { 1.5 } else { -1.5 };
+		} else {
+			// phase guidage vers la cible
+			let target_angle = (self.target_y - self.y).atan2(self.target_x - self.x);
+			self.angle += (target_angle - self.angle) * 0.1;
+			self.dx = self.angle.cos() * self.speed;
+			self.dy = self.angle.sin() * self.speed;
+			self.x += self.dx;
+			self.y += self.dy;
+		}
+
+		if self.x > screen_width() || self.x < 0.0 || self.y > screen_height() || self.y < 0.0 {
+			self.active = false;
+		}
 		if self.x > screen_width() || self.x < 0.0 || self.y > screen_height() || self.y < 0.0 {
 			self.active = false;
 		}
@@ -69,7 +106,7 @@ impl MasterBullet for RoketBullet {
 					self.frame as f32 * self.width,0.0,
 					self.width,self.heigth,
 				)),
-				rotation: self.angle,
+				rotation: self.angle + std::f32::consts::FRAC_PI_2,
 				pivot: Some(vec2(cx, cy)),
 				..Default::default()
 			},
@@ -79,7 +116,7 @@ impl MasterBullet for RoketBullet {
 		if self.timer >= 15 {
 			self.timer = 0;
 			self.frame += 1;
-			if self.frame > 5 {
+			if self.frame > 4 {
 				self.frame = 0;
 			}
 		}
@@ -96,4 +133,9 @@ impl MasterBullet for RoketBullet {
 
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
+
+	fn set_target(&mut self, x: f32, y: f32){
+		self.target_x = x;
+		self.target_y = y;
+	}
 }

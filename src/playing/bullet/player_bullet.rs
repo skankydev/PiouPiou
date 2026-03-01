@@ -94,4 +94,5 @@ impl MasterBullet for PlayerBullet {
 
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
+	fn set_target(&mut self, _x: f32, _y: f32) {}
 }

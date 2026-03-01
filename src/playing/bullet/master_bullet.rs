@@ -7,5 +7,6 @@ pub trait MasterBullet {
 	fn get_y(&self) -> f32;
 	fn is_not_out(&self) -> bool;
 	fn set_out(&mut self);
+	fn set_target(&mut self, x: f32, y: f32);
 
 }

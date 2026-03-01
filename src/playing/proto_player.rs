@@ -36,7 +36,7 @@ impl ProtoPlayer {
 			speed:3.0,
 			life:5,
 			shoot_cooldown:0.2,
-			shoot_level:3,
+			shoot_level:1,
 			roket_level:2,
 		}
 

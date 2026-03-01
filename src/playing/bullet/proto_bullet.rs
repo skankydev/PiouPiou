@@ -3,6 +3,7 @@
 pub enum BulletType {
 	Big,
 	Massive,
+	Roket,
 	Default,
 }
 
@@ -11,15 +12,27 @@ pub struct ProtoBullet {
 	pub y : f32,
 	pub angle : f32,
 	pub target : bool,
+	pub topdown : bool,
 	pub bullet_type : BulletType,
 }
 
 impl ProtoBullet {
+
 	pub fn new(x: f32, y: f32, angle: f32) -> Self {
 		ProtoBullet {
 			x, y, angle,
 			target: false,
+			topdown:false,
 			bullet_type: BulletType::Default,
+		}
+	}
+
+	pub fn new_roket(x: f32, y: f32, topdown:bool) -> Self {
+		ProtoBullet {
+			x, y, topdown,
+			angle:0.0,
+			target: true,
+			bullet_type: BulletType::Roket,
 		}
 	}
 
@@ -28,6 +41,7 @@ impl ProtoBullet {
 			x, y,
 			angle: 180.0,
 			target: true,
+			topdown:false,
 			bullet_type: BulletType::Default,
 		}
 	}
@@ -36,6 +50,7 @@ impl ProtoBullet {
 		ProtoBullet {
 			x, y, angle,
 			target: false,
+			topdown:false,
 			bullet_type: BulletType::Big,
 		}
 	}
@@ -44,7 +59,9 @@ impl ProtoBullet {
 		ProtoBullet {
 			x, y, angle,
 			target: false,
+			topdown:false,
 			bullet_type: BulletType::Massive,
 		}
 	}
+
 }

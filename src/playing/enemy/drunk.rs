@@ -122,9 +122,19 @@ impl MasterEnemy for Drunk {
 		return self.y;
 	}
 
+	fn get_width(&self) -> f32 {
+		return self.width;
+	}
+
+	fn get_height(&self) -> f32 {
+		return self.heigth;
+	}
+
 	fn is_dead(&self) -> bool {
 		return self.life <= 0;
 	}
+
+
 
 	fn get_drop(&self) -> Option<(DropType, u8)> { Some((DropType::Silver, 1)) }
 }

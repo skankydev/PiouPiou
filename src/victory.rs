@@ -89,15 +89,13 @@ impl Victory {
 			self.update_selection(new);
 		}
 		if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) {
-			println!("{:#?}", self.proto);
+			//println!("{:#?}", self.proto);
 			if (self.selected as usize) < self.shop_elements.len() {
 				self.shop_elements[self.selected as usize].buy(&mut self.proto);
 			}else if self.selected == 5{
 				return Some(GameState::Playing);
 			}
 		}
-
-
 		None
 	}
 
