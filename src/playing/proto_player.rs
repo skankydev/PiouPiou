@@ -33,11 +33,11 @@ impl ProtoPlayer {
 		ProtoPlayer {
 			score:0,
 			money:0,
-			speed:3.0,
+			speed:1.5,
 			life:5,
-			shoot_cooldown:0.2,
+			shoot_cooldown:0.5,
 			shoot_level:1,
-			roket_level:2,
+			roket_level:0,
 		}
 
 	}

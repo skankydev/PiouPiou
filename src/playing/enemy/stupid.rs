@@ -8,7 +8,7 @@ pub struct Stupid {
 	pub y : f32,
 	pub width : f32,
 	pub heigth : f32,
-	pub life : i8,
+	pub life : u8,
 	pub texture: Texture2D,
 	pub speed : f32,
 	pub frame : u8,
@@ -18,14 +18,14 @@ pub struct Stupid {
 
 impl Stupid {
 
-	pub fn new(x:f32,y:f32,texture:Texture2D) -> Self {
-		
+	pub fn new(x:f32,y:f32,texture:Texture2D,level:u8) -> Self {
+		let life:u8 = (1 as u8 )* level;
 		Stupid {
 			x : x,
 			y : y,
 			width :113.0,
 			heigth : 30.0,
-			life : 1,
+			life,
 			texture : texture,
 			speed : 4.0 ,
 			frame : 0,
@@ -109,7 +109,7 @@ impl MasterEnemy for Stupid {
 
 
 	fn is_dead(&self) -> bool {
-		return self.life <= 0;
+		return self.life == 0;
 	}
 
 	fn get_drop(&self) -> Option<(DropType, u8)> { Some((DropType::Gold, 2)) }

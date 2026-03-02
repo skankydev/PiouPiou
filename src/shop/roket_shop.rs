@@ -66,7 +66,7 @@ impl MasterShopElement for RoketShop {
 
 	fn draw(&mut self, proto: &ProtoPlayer){
 
-		let color = if self.selected { RED } else { WHITE };
+		let color = if self.selected { YELLOW } else { WHITE };
 		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 1.0, color);
 
 
@@ -117,11 +117,13 @@ impl MasterShopElement for RoketShop {
 		}
 	}
 	
-	fn buy(&self,proto: &mut ProtoPlayer){
+	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.roket_level += 1;
 			proto.money -= self.price;
+			return true;
 		}
+		return false;
 	}
 
 	fn select(&mut self){

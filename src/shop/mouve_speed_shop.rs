@@ -111,11 +111,13 @@ impl MasterShopElement for MouveSpeedShop {
 		}
 	}
 	
-	fn buy(&self,proto: &mut ProtoPlayer){
+	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.speed += 0.5;
 			proto.money -= self.price;
+			return true;
 		}
+		return false;
 	}
 
 	fn select(&mut self){

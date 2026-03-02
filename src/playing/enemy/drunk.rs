@@ -9,7 +9,7 @@ pub struct Drunk {
 	pub base_y : f32,
 	pub width : f32,
 	pub heigth : f32,
-	pub life : i8,
+	pub life : u8,
 	pub texture: Texture2D,
 	pub speed : f32,
 	pub frame : u8,
@@ -23,7 +23,8 @@ pub struct Drunk {
 
 impl Drunk {
 
-	pub fn new(x:f32,y:f32,texture:Texture2D) -> Self {
+	pub fn new(x:f32,y:f32,texture:Texture2D,level:u8) -> Self {
+		let life:u8 = (1 as u8 )* level;
 		let y = y.clamp(100.0, screen_height() - 165.0);
 		Drunk {
 			x : x,
@@ -31,17 +32,18 @@ impl Drunk {
 			base_y  : y ,
 			width :176.5,
 			heigth : 65.0,
-			life : 1,
+			life,
 			texture : texture,
 			speed : 2.0 ,
 			frame : 0,
 			timer : 0,
 			time_move : 0.0,
-			shoot_timer:0.0,
-			shoot_cooldown:1.0,
+			shoot_timer:1.0,
+			shoot_cooldown:2.0,
 			hit_timer: 0,
 		}
 	}
+
 }
 
 impl MasterEnemy for Drunk {
@@ -131,7 +133,7 @@ impl MasterEnemy for Drunk {
 	}
 
 	fn is_dead(&self) -> bool {
-		return self.life <= 0;
+		return self.life == 0;
 	}
 
 

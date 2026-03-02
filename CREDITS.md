@@ -13,3 +13,16 @@
   - https://jinvorionstg.itch.io/
   - https://jinvorionstg.itch.io/bullet-asset-pack-top-down-or-shmup-classic-bullet-hell-style
   - Free to use, including commercial use (confirmed by author)
+
+### Sci-Fi sound effects
+- Author: Kenney
+  - https://kenney.nl/
+  - https://kenney.itch.io/
+  - https://www.kenney.nl/assets/sci-fi-sounds
+  - Public Domain (CC0)
+
+### Sci-Fi UI sound effects
+- Author: Hove Audio
+  - https://hoveaudio.itch.io/
+  - https://hoveaudio.itch.io/free-sci-fi-ui-sound-effects-pack
+  - Free to use

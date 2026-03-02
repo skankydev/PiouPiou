@@ -1,4 +1,6 @@
+use crate::utils::*;
 use macroquad::prelude::*;
+use macroquad::audio::*;
 
 use crate::levels::level::Level;
 use crate::playing::background::Background;
@@ -17,11 +19,21 @@ pub struct Playing {
 	pub bullet_manager: BulletManager,
 	pub victory_timer: f32,
 	pub is_victory: bool,
+	pub sound_hit:Sound,
+	pub sound_piou:Sound,
+	pub music_timer: f32,
+	pub music_intro_duration: f32,  // en secondes
+	pub music_started: bool,
+	pub music_intro:Sound,
+	pub music_loop:Sound,
+	pub intro_started:bool,
+
 }
 
 impl Playing {
 	
 	pub async fn new(level:Level,proto: ProtoPlayer) -> Self {
+		draw_loading().await;
 		let background = match level.background_type {
 			BackgroundType::Desert => Background::new_desert().await,
 			BackgroundType::Moon   => Background::new_moon().await,
@@ -29,8 +41,17 @@ impl Playing {
 			BackgroundType::Skies  => Background::new_skies().await,
 		};
 		let bullet_manager = BulletManager::new().await;
-		let enemy_manager = EnemyManager::new(level.waves).await;
+		let enemy_manager = EnemyManager::new(level.waves,level.level).await;
 		let player = Player::new(proto).await;
+		draw_loading().await;
+
+		let sound_hit = load_sound("assets/sound/hit.ogg").await.unwrap();
+		let sound_piou = load_sound("assets/sound/piou.ogg").await.unwrap();
+
+		let music_intro = load_sound(&level.music_intro).await.unwrap();
+		let music_loop = load_sound(&level.music_loop).await.unwrap();
+		draw_loading().await;
+
 		Playing {
 			player: player,
 			background: background,
@@ -38,10 +59,29 @@ impl Playing {
 			bullet_manager:bullet_manager,
 			victory_timer: 0.0,
 			is_victory:false,
+			sound_hit,
+			sound_piou,
+			music_intro,
+			music_loop,
+			music_timer:0.0,
+			music_intro_duration:level.music_intro_duration,
+			music_started:false,
+			intro_started:false,
+
 		}
 	}
 
 	pub async fn update(&mut self) {
+		self.music_timer += get_frame_time();
+		if !self.intro_started {
+			play_sound(&self.music_intro, PlaySoundParams { looped: false, volume: 0.5 });
+			self.intro_started = true;
+		}
+		if !self.music_started && self.music_timer >= self.music_intro_duration {
+			play_sound(&self.music_loop, PlaySoundParams { looped: true, volume: 0.5 });
+			self.music_started = true;
+		}
+
 		self.background.update();
 		self.bullet_manager.update();
 
@@ -55,11 +95,13 @@ impl Playing {
 			}
 		}
 
+		//player roket
 		for bullet in &mut self.bullet_manager.bullets_roket {
 			for enemy in &mut self.enemy_manager.enemies {
 				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
+					enemy.is_hit(bullet.get_x(), bullet.get_y());
 					bullet.set_out();
-					self.player.add_score(50);
+					self.player.add_score(100);
 				}
 			}
 		}
@@ -78,6 +120,7 @@ impl Playing {
 		//enemy bullet
 		for bullet in &mut self.bullet_manager.bullets_enemy {
 			if self.player.is_hit(bullet.get_x(), bullet.get_y()) {
+				play_sound(&self.sound_hit, PlaySoundParams{ looped:false,volume:0.3 } );
 				bullet.set_out();
 			}
 		}
@@ -106,6 +149,7 @@ impl Playing {
 				self.bullet_manager.add_player_roket(new_bullet);
 			}else{
 				self.bullet_manager.add_player_bullet(new_bullet);
+				play_sound(&self.sound_piou, PlaySoundParams{ looped:false,volume:0.5 } );
 			}
 		}
 		

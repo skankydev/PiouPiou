@@ -22,7 +22,7 @@ impl MassiveBullet {
 
 	pub fn new(x:f32,y:f32,texture:Texture2D,angle:f32) -> Self {
 		let angle_rad = angle.to_radians();
-		let speed:f32 =  1.5;
+		let speed:f32 =  2.0;
 		MassiveBullet {
 			x : x,
 			y : y,

@@ -6,6 +6,10 @@ use crate::levels::spawn_event::SpawnEvent;
 
 pub fn level_moon() -> Level {
 	Level {
+		music_intro: "assets/music/moon/intro.ogg".to_string(),
+		music_loop: "assets/music/moon/loop.ogg".to_string(),
+		music_intro_duration: 54.78,
+		level:4,
 		background_type: BackgroundType::Moon,
 		waves: vec![
 			Wave {

@@ -6,6 +6,10 @@ use crate::levels::spawn_event::SpawnEvent;
 
 pub fn level_skies() -> Level {
 	Level {
+		music_intro: "assets/music/skies/intro.ogg".to_string(),
+		music_loop: "assets/music/skies/loop.ogg".to_string(),
+		music_intro_duration: 8.37,
+		level:3,
 		background_type: BackgroundType::Skies,
 		waves: vec![
 			Wave {

@@ -104,11 +104,13 @@ impl MasterShopElement for ShootSpeedShop {
 		}
 	}
 	
-	fn buy(&self,proto: &mut ProtoPlayer){
+	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.shoot_cooldown -= 0.1;
 			proto.money -= self.price;
+			return true;
 		}
+		return false;
 	}
 
 	fn select(&mut self){

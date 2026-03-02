@@ -27,6 +27,7 @@ impl BulletManager {
 		let big_texture = load_texture("assets/bullet/big.png").await.unwrap();
 		let massive_texture = load_texture("assets/bullet/massive.png").await.unwrap();
 		let roket_texture = load_texture("assets/bullet/roket.png").await.unwrap();
+		
 		BulletManager {
 			bullets_enemy: Vec::new(),
 			bullets_player: Vec::new(),

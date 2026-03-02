@@ -28,8 +28,8 @@ impl EnemyBullet {
 			y : y,
 			dx: angle_rad.cos() * speed,
 			dy: angle_rad.sin() * speed,
-			width :7.0,
-			heigth : 7.0,
+			width :10.0,
+			heigth : 10.0,
 			active : true,
 			texture : texture,
 			frame : 0,
@@ -71,7 +71,7 @@ impl MasterBullet for EnemyBullet {
 		if self.timer >= 15 {
 			self.timer = 0;
 			self.frame += 1;
-			if self.frame > 2 {
+			if self.frame > 5 {
 				self.frame = 0;
 			}
 		}

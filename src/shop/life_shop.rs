@@ -104,11 +104,13 @@ impl MasterShopElement for LifeShop {
 
 
 	
-	fn buy(&self,proto: &mut ProtoPlayer){
+	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.life += 1;
 			proto.money -= self.price;
+			return true;
 		}
+		return false;
 	}
 
 	fn select(&mut self){

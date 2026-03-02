@@ -44,7 +44,7 @@ impl Game {
 	pub async fn start(&mut self) {
 		match self.state {
 			GameState::MainMenu => {
-				self.main_title = Some(MainTitle::new());
+				self.main_title = Some(MainTitle::new().await);
 				self.game_over = None;
 				self.victory = None;
 				self.playing = None;
@@ -71,7 +71,7 @@ impl Game {
 				self.playing = None;
 				self.congratulations = None;
 				self.victory = None;
-				self.game_over = Some(GameOver::new());
+				self.game_over = Some(GameOver::new().await);
 				self.level_index = 0;
 				self.proto = ProtoPlayer::new();
 			},
@@ -88,7 +88,7 @@ impl Game {
 				self.game_over = None;
 				self.victory = None;
 				self.playing = None;
-				self.congratulations = Some(Congratulations::new());
+				self.congratulations = Some(Congratulations::new().await);
 				self.level_index = 0;
 				self.proto = ProtoPlayer::new();
 
@@ -109,7 +109,7 @@ impl Game {
 		match self.state {
 			GameState::MainMenu => {
 				if let Some(main_title) = &mut self.main_title {
-					if let Some(new_state) = main_title.draw() {
+					if let Some(new_state) = main_title.draw().await {
 						self.state = new_state;
 						self.start().await;
 					}

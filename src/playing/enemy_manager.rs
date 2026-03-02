@@ -1,5 +1,6 @@
 
 use macroquad::prelude::*;
+use macroquad::audio::*;
 
 use crate::levels::wave::Wave;
 use crate::playing::enemy::master_enemy::MasterEnemy;
@@ -26,6 +27,7 @@ pub struct EnemyManager {
 	pub waves:  Vec<Wave>,
 	pub wave_index: usize,
 	pub level_timer: f32,
+	pub level: u8,
 	pub stupid_texture: Texture2D,
 	pub drunk_texture: Texture2D,
 	pub explosion_texture: Texture2D,
@@ -33,11 +35,12 @@ pub struct EnemyManager {
 	pub basic_texture:Texture2D,
 	pub gold_texture:Texture2D,
 	pub silver_texture:Texture2D,
+	pub sound_boom:Sound,
 }
 
 impl EnemyManager {
 
-	pub async fn new(waves: Vec<Wave>) -> Self {
+	pub async fn new(waves: Vec<Wave>,level:u8) -> Self {
 		let stupid_texture = load_texture("assets/enemies/stupid.png").await.unwrap();
 		let drunk_texture = load_texture("assets/enemies/drunk.png").await.unwrap();
 		let tanker_texture = load_texture("assets/enemies/tanker.png").await.unwrap();
@@ -47,10 +50,13 @@ impl EnemyManager {
 		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
 		let silver_texture = load_texture("assets/drop/silver.png").await.unwrap();
 
+		let sound_boom = load_sound("assets/sound/boom.ogg").await.unwrap();
+
 		EnemyManager {
 			enemies: Vec::new(),
 			explosions: Vec::new(),
 			drops: Vec::new(),
+			level,
 			waves,
 			wave_index: 0,
 			level_timer: 0.0,
@@ -61,6 +67,7 @@ impl EnemyManager {
 			basic_texture,
 			gold_texture,
 			silver_texture,
+			sound_boom,
 		}
 	}
 
@@ -70,10 +77,10 @@ impl EnemyManager {
 			
 			for event in &self.waves[self.wave_index].events {
 				let enemy: Box<dyn MasterEnemy> = match event.enemy_type {
-					EnemyType::Stupid => Box::new(Stupid::new(screen_width(), event.y, self.stupid_texture.clone()) ),
-					EnemyType::Drunk  => Box::new(Drunk::new(screen_width(), event.y, self.drunk_texture.clone()) ),
-					EnemyType::Tanker => Box::new(Tanker::new(screen_width(), event.y, self.tanker_texture.clone()) ),
-					EnemyType::Basic  => Box::new(Basic::new(screen_width(), event.y, self.basic_texture.clone()) ),
+					EnemyType::Stupid => Box::new(Stupid::new(screen_width(), event.y, self.stupid_texture.clone(),self.level) ),
+					EnemyType::Drunk  => Box::new(Drunk::new(screen_width(), event.y, self.drunk_texture.clone(),self.level) ),
+					EnemyType::Tanker => Box::new(Tanker::new(screen_width(), event.y, self.tanker_texture.clone(),self.level) ),
+					EnemyType::Basic  => Box::new(Basic::new(screen_width(), event.y, self.basic_texture.clone(),self.level) ),
 				};
 
 				self.enemies.push(enemy);
@@ -93,7 +100,7 @@ impl EnemyManager {
 
 			if enemy.is_dead() {
 				self.explosions.push(Boom::new(enemy.get_x(),enemy.get_y() - 37.50,self.explosion_texture.clone()));
-
+				play_sound(&self.sound_boom, PlaySoundParams{ looped:false,volume:0.3 } );
 				if let Some((drop_type, count)) = enemy.get_drop() {
 					for i in 0..count {
 						let drop_x = enemy.get_x()+(30.0 * i as f32);

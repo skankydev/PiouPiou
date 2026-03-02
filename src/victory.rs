@@ -1,10 +1,14 @@
+use macroquad::prelude::*;
+use std::{thread, time};
+use macroquad::audio::*;
+
+
 use crate::shop::life_shop::LifeShop;
 use crate::shop::shoot_speed_shop::ShootSpeedShop;
 use crate::shop::shoot_level_shop::ShootLevelShop;
 use crate::shop::mouve_speed_shop::MouveSpeedShop;
 use crate::shop::roket_shop::RoketShop;
 use crate::shop::master_shop_element::MasterShopElement;
-use macroquad::prelude::*;
 use crate::game_state::GameState;
 
 use crate::playing::proto_player::ProtoPlayer;
@@ -19,16 +23,14 @@ pub struct Victory {
 	pub gold_texture: Texture2D,
 	pub frame_gold:u8,
 	pub timer: u8,
+	pub sound_key: Sound,
+	pub sound_select: Sound,
+	pub sound_buy: Sound,
+	pub sound_no_buy: Sound,
+	pub music: Sound,
+	pub play_music:bool,
 
 }
-
-/*
-LifeShop
-ShootSpeedShop
-ShootLevelShop
-MouveSpeedShop
-RoketShop
-*/
 
 impl Victory {
 	pub async fn new(proto:ProtoPlayer) -> Self {
@@ -37,6 +39,13 @@ impl Victory {
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
 		let x : f32 = screen_width() / 2.0 - dim.width / 2.0;
 		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
+
+		let sound_key = load_sound("assets/sound/key.ogg").await.unwrap();
+		let sound_select = load_sound("assets/sound/select.ogg").await.unwrap();
+		let sound_buy = load_sound("assets/sound/buy.ogg").await.unwrap();
+		let sound_no_buy = load_sound("assets/sound/no_buy.ogg").await.unwrap();
+
+		let music = load_sound("assets/music/victory.ogg").await.unwrap();
 
 		Victory { 
 			text: text,
@@ -54,11 +63,22 @@ impl Victory {
 				Box::new(ShootLevelShop::new(538.0, 300.0,gold_texture.clone()).await),
 				Box::new(MouveSpeedShop::new(784.0, 300.0,gold_texture.clone()).await),
 				Box::new(RoketShop::new(1030.0, 300.0,gold_texture.clone()).await),
-			]
+			],
+			sound_key,
+			sound_select,
+			sound_buy,
+			sound_no_buy,
+			music,
+			play_music:true,
 		}
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
+
+		if self.play_music {
+			play_sound(&self.music, PlaySoundParams { looped: false, volume: 0.3 });
+			self.play_music = false;
+		}
 		
 		draw_text(&self.text, self.x, self.y, self.font_size, GREEN);
 		
@@ -82,17 +102,26 @@ impl Victory {
 
 		if is_key_pressed(KeyCode::Down) || is_key_pressed(KeyCode::Right) {
 			let new = if self.selected >= 5 { 0 } else { self.selected + 1 };
+			play_sound_once(&self.sound_key);
 			self.update_selection(new);
 		}
 		if is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::Left) {
 			let new = if self.selected <= 0 { 5 } else { self.selected - 1 };
+			play_sound_once(&self.sound_key);
 			self.update_selection(new);
 		}
 		if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) {
 			//println!("{:#?}", self.proto);
 			if (self.selected as usize) < self.shop_elements.len() {
-				self.shop_elements[self.selected as usize].buy(&mut self.proto);
-			}else if self.selected == 5{
+				if self.shop_elements[self.selected as usize].buy(&mut self.proto){
+					play_sound_once(&self.sound_buy);
+				}else{
+					play_sound_once(&self.sound_no_buy);
+				}
+			}else if self.selected == 5 {
+				play_sound(&self.sound_select, PlaySoundParams::default());
+				let millis = time::Duration::from_millis(60);
+				thread::sleep(millis);
 				return Some(GameState::Playing);
 			}
 		}
