@@ -22,12 +22,13 @@ pub struct MouveSpeedShop {
 
 
 impl MouveSpeedShop {
-	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D,) -> Self {
+	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/player/player.png").await.unwrap();
-
+		let level = ((proto.speed - 1.0) / 0.5) as u8;
+		let price = 50 * level as u32;
 		MouveSpeedShop {
 			x,y,texture,
-			price:50,
+			price,
 			max:3.0,
 			selected:false,
 			gold_texture,
@@ -111,10 +112,12 @@ impl MasterShopElement for MouveSpeedShop {
 		}
 	}
 	
-	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
+	fn buy(&mut self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.speed += 0.5;
 			proto.money -= self.price;
+			let level = ((proto.speed - 1.0) / 0.5) as u8;
+			self.price = 50 * level as u32;
 			return true;
 		}
 		return false;

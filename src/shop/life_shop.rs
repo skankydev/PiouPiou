@@ -17,7 +17,7 @@ pub struct LifeShop {
 
 
 impl LifeShop {
-	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D) -> Self {
+	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, _proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/player/player.png").await.unwrap();
 
 		LifeShop {
@@ -104,7 +104,7 @@ impl MasterShopElement for LifeShop {
 
 
 	
-	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
+	fn buy(&mut self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.life += 1;
 			proto.money -= self.price;

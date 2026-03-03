@@ -24,7 +24,8 @@ pub struct Basic {
 impl Basic {
 
 	pub fn new(x:f32,y:f32,texture:Texture2D,level:u8) -> Self {
-		let life:u8 = (2 as u8 )* level;
+		let life:u8 = (1 as u8 )* level + (level/2) as u8;
+		let shoot_cooldown = (2.0 - (level as f32 / 10.0 ) *2.0).max(1.0);
 		Basic {
 			x : x,
 			y : y,
@@ -32,11 +33,11 @@ impl Basic {
 			heigth : 53.0,
 			life,
 			texture : texture,
-			speed : 2.0 ,
+			speed : 1.5,
 			frame : 0,
 			timer : 0,
-			shoot_timer:1.5,
-			shoot_cooldown:2.0,
+			shoot_timer:1.0,
+			shoot_cooldown,
 			hit_timer: 0,
 		}
 	}

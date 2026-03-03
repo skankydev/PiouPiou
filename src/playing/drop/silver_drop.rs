@@ -38,7 +38,7 @@ impl MasterDrop for SilverDrop {
 
 	fn update(&mut self){
 		self.life_timer += get_frame_time();
-		self.x = self.x - 0.1;
+		self.x = self.x - 0.5;
 		if self.life_timer > 5.0 || self.x < 0.0 {
 			self.is_not_over = false;
 		}

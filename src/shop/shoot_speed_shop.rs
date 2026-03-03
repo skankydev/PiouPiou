@@ -17,12 +17,13 @@ pub struct ShootSpeedShop {
 
 
 impl ShootSpeedShop {
-	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D,) -> Self {
+	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/bullet/basic_player.png").await.unwrap();
-
+		let level = 5 - (proto.shoot_cooldown * 10.0 ) as u8 ;
+		let price = 80 * level as u32 + 80;
 		ShootSpeedShop {
 			x,y,texture,
-			price:100,
+			price,
 			min:0.2,
 			selected:false,
 			gold_texture,
@@ -104,10 +105,12 @@ impl MasterShopElement for ShootSpeedShop {
 		}
 	}
 	
-	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
+	fn buy(&mut self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.shoot_cooldown -= 0.1;
 			proto.money -= self.price;
+			let level = 5 - (proto.shoot_cooldown * 10.0 ) as u8 ;
+			self.price = 80 * level as u32 + 80;
 			return true;
 		}
 		return false;

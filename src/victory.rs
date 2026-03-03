@@ -58,11 +58,11 @@ impl Victory {
 			proto:proto,
 			gold_texture:gold_texture.clone(),
 			shop_elements: vec![
-				Box::new(LifeShop::new(46.0, 300.0,gold_texture.clone()).await),
-				Box::new(ShootSpeedShop::new(292.0, 300.0,gold_texture.clone()).await),
-				Box::new(ShootLevelShop::new(538.0, 300.0,gold_texture.clone()).await),
-				Box::new(MouveSpeedShop::new(784.0, 300.0,gold_texture.clone()).await),
-				Box::new(RoketShop::new(1030.0, 300.0,gold_texture.clone()).await),
+				Box::new(LifeShop::new(46.0, 300.0,gold_texture.clone(),&proto).await),
+				Box::new(ShootSpeedShop::new(292.0, 300.0,gold_texture.clone(),&proto).await),
+				Box::new(ShootLevelShop::new(538.0, 300.0,gold_texture.clone(),&proto).await),
+				Box::new(MouveSpeedShop::new(784.0, 300.0,gold_texture.clone(),&proto).await),
+				Box::new(RoketShop::new(1030.0, 300.0,gold_texture.clone(),&proto).await),
 			],
 			sound_key,
 			sound_select,
@@ -142,7 +142,7 @@ impl Victory {
 				..Default::default()
 			},
 		);
-		let gold = format!(" : {}", self.proto.money);
+		let gold = format!(" : {:04}", self.proto.money);
 		draw_text(&gold, 30.0, 40.0, 18.0, GOLD);
 	}
 

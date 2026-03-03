@@ -179,25 +179,7 @@ impl Player {
 		
 		//draw_rectangle_lines(self.x, self.y, self.width, self.heigth, 1.0, RED);
 
-		for i in 0..self.life {
-			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
-		}
-
-		draw_texture_ex(
-			&self.gold_texture,
-			10.0, 
-			25.0,
-			WHITE,
-			DrawTextureParams {
-				source: Some(Rect::new(
-					self.frame_gold as f32 * 18.0,0.0,
-					18.0,25.0,
-				)),
-				..Default::default()
-			},
-		);
-		let text = format!(" : {}", self.money);
-		draw_text(&text, 30.0, 40.0, 18.0, BLACK);
+		self.draw_interface();
 
 		self.timer += 1;
 		if self.timer >= 15 {
@@ -222,6 +204,34 @@ impl Player {
 			return Some(GameState::GameOver);
 		}
 		None
+	}
+
+	pub fn draw_interface(&self){
+		draw_rectangle(0.0, 0.0, 300.0, 60.0, Color::new(0.0, 0.0, 0.0, 0.5));
+
+		for i in 0..self.life {
+			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
+		}
+
+		draw_texture_ex(
+			&self.gold_texture,
+			10.0, 
+			25.0,
+			WHITE,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.frame_gold as f32 * 18.0,0.0,
+					18.0,25.0,
+				)),
+				..Default::default()
+			},
+		);
+		let text = format!(" : {:04}", self.money);
+		draw_text(&text, 30.0, 40.0, 18.0, GOLD);
+
+		let score_text = format!("Score: {:08}", self.score);
+		draw_text(&score_text, 10.0, 55.0, 18.0, WHITE);
+
 	}
 
 	pub fn is_hit(&mut self, x: f32, y: f32) -> bool { 

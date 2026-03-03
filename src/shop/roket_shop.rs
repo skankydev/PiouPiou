@@ -19,12 +19,12 @@ pub struct RoketShop {
 
 
 impl RoketShop {
-	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D,) -> Self {
+	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/bullet/roket.png").await.unwrap();
-
+		let price = proto.roket_level as u32 * 200 + 200;
 		RoketShop {
 			x,y,texture,
-			price:200,
+			price,
 			max:2,
 			selected:false,
 			gold_texture,
@@ -117,10 +117,11 @@ impl MasterShopElement for RoketShop {
 		}
 	}
 	
-	fn buy(&self,proto: &mut ProtoPlayer) -> bool{
+	fn buy(&mut self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
 			proto.roket_level += 1;
 			proto.money -= self.price;
+			self.price = proto.roket_level as u32 * 200 + 200;
 			return true;
 		}
 		return false;

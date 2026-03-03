@@ -3,35 +3,86 @@ use crate::playing::enemy::master_enemy::EnemyType;
 use crate::levels::level::Level;
 use crate::levels::wave::Wave;
 use crate::levels::spawn_event::SpawnEvent;
+use crate::levels::preset::*;
 
 pub fn level_moon() -> Level {
 	Level {
 		music_intro: "assets/music/moon/intro.ogg".to_string(),
 		music_loop: "assets/music/moon/loop.ogg".to_string(),
 		music_intro_duration: 54.78,
-		level:4,
+		level: 4,
 		background_type: BackgroundType::Moon,
 		waves: vec![
-			Wave {
-				timer: 2.0,
-				events: vec![
-					SpawnEvent { enemy_type: EnemyType::Stupid, y: 100.0 },
-					SpawnEvent { enemy_type: EnemyType::Stupid, y: 300.0 },
-				],
-			},
-			Wave {
-				timer: 6.0,
-				events: vec![
-					SpawnEvent { enemy_type: EnemyType::Drunk, y: 200.0 },
-					SpawnEvent { enemy_type: EnemyType::Basic, y: 400.0 },
-				],
-			},
-			Wave {
-				timer: 12.0,
-				events: vec![
-					SpawnEvent { enemy_type: EnemyType::Tanker, y: 250.0 },
-				],
-			},
+			Wave { timer: 2.0,  events: big_drunk_group() },
+			Wave { timer: 5.0,  events: basic_group_top() },
+			Wave { timer: 7.0,  events: basic_group_bottom() },
+			Wave { timer: 9.0,  events: bddb_group() },
+			Wave { timer: 12.0, events: tanker_top() },
+			Wave { timer: 13.0, events: tanker_bottom() },
+			Wave { timer: 15.0, events: drunk_group() },
+			Wave { timer: 17.0, events: big_basic_group() },
+			Wave { timer: 20.0, events: tbt_group() },
+			Wave { timer: 22.0, events: drunk_group_top() },
+			Wave { timer: 24.0, events: drunk_group_bottom() },
+			Wave { timer: 26.0, events: tbbt_group() },
+			Wave { timer: 29.0, events: big_drunk_group() },
+			Wave { timer: 31.0, events: littel_tanker_group() },
+			Wave { timer: 33.0, events: dbbd_group() },
+			Wave { timer: 35.0, events: basic_group() },
+			Wave { timer: 37.0, events: dtd_group() },
+			Wave { timer: 40.0, events: big_basic_group() },
+			Wave { timer: 42.0, events: tanker_mid() },
+			Wave { timer: 43.0, events: drunk_group() },
+			Wave { timer: 46.0, events: btb_group() },
+			Wave { timer: 48.0, events: vec![
+				SpawnEvent { enemy_type: EnemyType::Basic, y: 160.0 },
+				SpawnEvent { enemy_type: EnemyType::Basic, y: 560.0 },
+			]},
+			Wave { timer: 49.0, events: vec![
+				SpawnEvent { enemy_type: EnemyType::Basic, y: 260.0 },
+				SpawnEvent { enemy_type: EnemyType::Basic, y: 460.0 },
+			]},
+			Wave { timer: 50.0, events: vec![
+				SpawnEvent { enemy_type: EnemyType::Basic, y: 360.0 },
+			]},
+			Wave { timer: 52.0, events: tdt_group() },
+			Wave { timer: 54.0, events: big_drunk_group() },
+			Wave { timer: 56.0, events: big_tanker_group() },
+			Wave { timer: 59.0, events: dbbd_group() },
+			Wave { timer: 61.0, events: drunk_group_top() },
+			Wave { timer: 63.0, events: basic_group_bottom() },
+			Wave { timer: 65.0, events: tbbt_group() },
+			Wave { timer: 67.0, events: big_basic_group() },
+			Wave { timer: 69.0, events: tbt_group() },
+			Wave { timer: 71.0, events: drunk_group() },
+			Wave { timer: 73.0, events: bddb_group() },
+			Wave { timer: 75.0, events: littel_tanker_group() },
+			Wave { timer: 77.0, events: basic_group_top() },
+			Wave { timer: 79.0, events: dtd_group() },
+			Wave { timer: 81.0, events: big_drunk_group() },
+			Wave { timer: 83.0, events: vec![
+				SpawnEvent { enemy_type: EnemyType::Tanker, y: 160.0 },
+				SpawnEvent { enemy_type: EnemyType::Basic, y: 360.0 },
+				SpawnEvent { enemy_type: EnemyType::Tanker, y: 560.0 },
+			]},
+			Wave { timer: 86.0, events: drunk_group_bottom() },
+			Wave { timer: 88.0, events: big_basic_group() },
+			Wave { timer: 90.0, events: tdt_group() },
+			Wave { timer: 92.0, events: tbbt_group() },
+			Wave { timer: 94.0, events: big_drunk_group() },
+			Wave { timer: 96.0, events: basic_group() },
+			Wave { timer: 98.0, events: big_tanker_group() },
+			Wave { timer: 100.0, events: dbbd_group() },
+			Wave { timer: 102.0, events: drunk_group() },
+			Wave { timer: 104.0, events: bddb_group() },
+			Wave { timer: 106.0, events: btb_group() },
+			Wave { timer: 108.0, events: big_basic_group() },
+			Wave { timer: 110.0, events: tbt_group() },
+			Wave { timer: 112.0, events: big_drunk_group() },
+			Wave { timer: 114.0, events: big_tanker_group() },
+			Wave { timer: 116.0, events: drunk_group_top() },
+			Wave { timer: 117.0, events: drunk_group_bottom() },
+			Wave { timer: 119.0, events: big_tanker_group() },
 		],
 	}
 }

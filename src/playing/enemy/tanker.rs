@@ -24,6 +24,8 @@ impl Tanker {
 
 	pub fn new(x:f32,y:f32,texture:Texture2D,level:u8) -> Self {
 		let life:u8 = (3 as u8 )* level;
+		let shoot_cooldown = (3.0 - (level as f32 / 10.0 ) * 2.0).max(1.0);
+
 		Tanker {
 			x : x,
 			y : y,
@@ -35,7 +37,7 @@ impl Tanker {
 			frame : 0,
 			timer : 0,
 			shoot_timer:1.5,
-			shoot_cooldown:3.0,
+			shoot_cooldown,
 			hit_timer: 0,
 			alt_shot:false,
 		}
@@ -54,7 +56,7 @@ impl MasterEnemy for Tanker {
 				self.alt_shot = false;
 				start_a = 30.0;
 			} else {
-				self.shoot_timer = 2.5;
+				self.shoot_timer -= 0.5;
 				self.alt_shot = true;
 			}
 			let mut bullets : Vec<ProtoBullet> = Vec::new();
