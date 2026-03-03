@@ -24,7 +24,7 @@ pub struct Drunk {
 impl Drunk {
 
 	pub fn new(x:f32,y:f32,texture:Texture2D,level:u8) -> Self {
-		let life:u8 = (1 as u8 )* level;
+		let life:u8 = (1 as u8 )* level + (level/2) as u8;
 		let y = y.clamp(100.0, screen_height() - 165.0);
 		let shoot_cooldown = (2.5 - (level as f32 / 10.0 ) *2.0).max(1.0);
 		Drunk {

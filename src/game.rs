@@ -7,6 +7,7 @@ use macroquad::prelude::*;
 use crate::victory::Victory;
 use crate::main_title::MainTitle;
 use crate::game_over::GameOver;
+use crate::credits::Credits;
 use crate::game_state::GameState;
 
 use crate::levels::level_desert::level_desert;
@@ -21,6 +22,7 @@ pub struct Game {
 	pub game_over: Option<GameOver>,
 	pub victory: Option<Victory>,
 	pub congratulations: Option<Congratulations>,
+	pub credit: Option<Credits>,
 	pub proto:ProtoPlayer,
 	pub level_index: usize,
 }
@@ -36,6 +38,7 @@ impl Game {
 			game_over:None,
 			victory:None,
 			congratulations:None,
+			credit:None,
 			level_index:0,
 			proto:ProtoPlayer::new(),
 		}
@@ -49,6 +52,7 @@ impl Game {
 				self.victory = None;
 				self.playing = None;
 				self.congratulations = None;
+				self.credit = None;
 				self.level_index = 0;
 				self.proto = ProtoPlayer::new();
 			},
@@ -57,6 +61,7 @@ impl Game {
 				self.game_over = None;
 				self.victory = None;
 				self.congratulations = None;
+				self.credit = None;
 
 				let newlevel =  match self.level_index {
 					0 => level_forest(),
@@ -71,16 +76,29 @@ impl Game {
 				self.playing = None;
 				self.congratulations = None;
 				self.victory = None;
-				self.game_over = Some(GameOver::new().await);
+				self.credit = None;
+				self.game_over = Some(GameOver::new(self.proto.score).await);
 				self.level_index = 0;
 				self.proto = ProtoPlayer::new();
 			},
 			GameState::Victory => {
 				self.main_title = None;
 				self.game_over = None;
+				self.credit = None;
 				self.victory = Some(Victory::new(self.proto).await);
 				self.playing = None;
 				self.congratulations = None;
+
+			},
+			GameState::Congratulations => {
+				self.main_title = None;
+				self.game_over = None;
+				self.victory = None;
+				self.playing = None;
+				self.credit = None;
+				self.congratulations = Some(Congratulations::new(self.proto.score).await);
+				self.level_index = 0;
+				self.proto = ProtoPlayer::new();
 
 			},
 			GameState::Credit => {
@@ -88,19 +106,12 @@ impl Game {
 				self.game_over = None;
 				self.victory = None;
 				self.playing = None;
-				self.congratulations = Some(Congratulations::new().await);
-				self.level_index = 0;
-				self.proto = ProtoPlayer::new();
-
-			},
+				self.credit = Some(Credits::new().await);
+				self.congratulations = None;
+			}
 			GameState::Quite => {
-				println!("quite");
 				std::process::exit(0);
-			},
-			_ => {
-				println!("Starte : not use {:?}", self.state);
-				std::process::exit(0);
-			},
+			}
 		}
 	}
 
@@ -121,12 +132,12 @@ impl Game {
 					playing.update().await;
 					if let Some(new_state) = playing.draw() {
 						self.state = new_state;
+						self.proto = playing.get_proto_player();
 						if self.state == GameState::Victory {
 
-							self.proto = playing.get_proto_player();
 							self.level_index += 1;
 							if self.level_index == 4 {
-								self.state = GameState::Credit;
+								self.state = GameState::Congratulations;
 							}
 						}
 						self.start().await;
@@ -143,7 +154,7 @@ impl Game {
 				}
 
 			},
-			GameState::Credit => {
+			GameState::Congratulations => {
 				if let Some(congrat) = &mut self.congratulations {
 					if let Some(new_state) = congrat.draw() {
 						self.state = new_state;
@@ -160,8 +171,16 @@ impl Game {
 					}
 				}
 			}
+			GameState::Credit => {
+				if let Some(credit) = &mut self.credit {
+					if let Some(new_state) = credit.draw() {
+						self.state = new_state;
+						self.start().await;
+					}
+				}
+			}
 			_ => {
-				println!("Draw : not use {:?}", self.state);
+				//println!("Draw : not use {:?}", self.state);
 				std::process::exit(0);
 			},
 		}

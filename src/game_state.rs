@@ -2,7 +2,7 @@
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum GameState {
 	MainMenu,
-	Setting,
+	Congratulations,
 	Playing,
 	GameOver,
 	Victory,

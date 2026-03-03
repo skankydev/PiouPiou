@@ -1,4 +1,6 @@
+use crate::playing::boom::Boom;
 use macroquad::prelude::*;
+use macroquad::audio::*;
 
 use crate::playing::proto_player::ProtoPlayer;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
@@ -33,6 +35,12 @@ pub struct Player {
 	pub roket_level:u8,
 	pub roket_cooldown: f32,
 	pub hit_timer: u8,
+	pub controllable:bool,
+	pub dead_timer: f32,
+	pub explosion_texture: Texture2D,
+	pub boom: Option<Boom>,
+	pub sound_boom: Sound,
+	pub is_dead: bool,
 
 }
 
@@ -44,6 +52,9 @@ impl Player {
 		let exhaust_high = load_texture("assets/player/exhaust_high.png").await.unwrap();
 		let exhaust_low = load_texture("assets/player/exhaust_low.png").await.unwrap();
 		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
+		let explosion_texture = load_texture("assets/enemies/boom.png").await.unwrap();
+
+		let sound_boom = load_sound("assets/sound/player_boom.ogg").await.unwrap();
 
 		Player {
 			speed: proto.speed,
@@ -74,111 +85,84 @@ impl Player {
 			roket_cooldown:1.5,
 			hit_timer: 0,
 			frame_gold:0,
+			controllable:true,
+			dead_timer:0.0,
+			explosion_texture,
+			boom:None,
+			sound_boom,
+			is_dead:false,
 		}
 	}
 
 	pub fn update(&mut self) -> Option<(Vec<ProtoBullet> , bool)> {
 		self.old_y = self.y;
 		self.shoot_timer += get_frame_time();
-		
+			
+		if self.controllable {
 
-		if is_key_down(KeyCode::Right) {
-			self.x += self.speed;
-			self.is_high = true;
-		}else{
-			self.is_high = false;
-		}
-		if is_key_down(KeyCode::Left) {
-			self.x -= self.speed;
-		}
-		if is_key_down(KeyCode::Down) {
-			self.y += self.speed;
-		} 
-
-		if is_key_down(KeyCode::Up) {
-			self.y -= self.speed;
-		}
-
-
-		if self.y <= 0.0 { self.y = 0.0 ;}
-		if self.y >= self.screen_height - self.heigth { self.y = self.screen_height - self.heigth ;}
-
-		if self.x <= 0.0 { self.x = 0.0 ;}
-		if self.x >= self.screen_width - self.width { self.x = self.screen_width - self.width ;}
-
-		if is_key_down(KeyCode::Space) {
-
-			if self.shoot_timer >= self.shoot_cooldown {
-				self.shoot_timer = 0.0;
-				let mut bullets : Vec<ProtoBullet> = Vec::new();
-				bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 0.0));
-				if self.shoot_level > 1 {
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 15.0));
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -15.0));
-				}
-				if self.shoot_level > 2 {
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 30.0));
-					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -30.0));
-				}
-				return Some((bullets,false));
+			if is_key_down(KeyCode::Right) {
+				self.x += self.speed;
+				self.is_high = true;
+			}else{
+				self.is_high = false;
 			}
-			if self.roket_level > 0 {
-				self.roket_timer += get_frame_time();
-				if self.roket_timer > self.roket_cooldown {
-					self.roket_timer = 0.0;
+			if is_key_down(KeyCode::Left) {
+				self.x -= self.speed;
+			}
+			if is_key_down(KeyCode::Down) {
+				self.y += self.speed;
+			} 
+
+			if is_key_down(KeyCode::Up) {
+				self.y -= self.speed;
+			}
+			if is_key_down(KeyCode::Space) {
+
+				if self.shoot_timer >= self.shoot_cooldown {
+					self.shoot_timer = 0.0;
 					let mut bullets : Vec<ProtoBullet> = Vec::new();
-					bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y + self.heigth + 2.0 ,false));
-					if self.roket_level > 1 {
-						bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y - 2.0 ,true));
+					bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 0.0));
+					if self.shoot_level > 1 {
+						bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 15.0));
+						bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -15.0));
 					}
-					return Some((bullets,true));
+					if self.shoot_level > 2 {
+						bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, 30.0));
+						bullets.push(ProtoBullet::new(self.x + self.width - 20.0 , self.y + self.heigth/2.0 - 3.0, -30.0));
+					}
+					return Some((bullets,false));
+				}
+				if self.roket_level > 0 {
+					self.roket_timer += get_frame_time();
+					if self.roket_timer > self.roket_cooldown {
+						self.roket_timer = 0.0;
+						let mut bullets : Vec<ProtoBullet> = Vec::new();
+						bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y + self.heigth + 2.0 ,false));
+						if self.roket_level > 1 {
+							bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y - 2.0 ,true));
+						}
+						return Some((bullets,true));
+					}
 				}
 			}
+			if self.y <= 0.0 { self.y = 0.0 ;}
+			if self.y >= self.screen_height - self.heigth { self.y = self.screen_height - self.heigth ;}
+
+			if self.x <= 0.0 { self.x = 0.0 ;}
+			if self.x >= self.screen_width - self.width { self.x = self.screen_width - self.width ;}
 		}
+
 		None
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
 		/* ici le dessin */
-		let color = if self.hit_timer > 0 {
-			self.hit_timer -= 1;
-			if self.hit_timer % 2 == 0 { RED } else { BLACK }
-		} else {
-			WHITE
-		};
-
-		draw_texture_ex(
-			&self.texture,
-			self.x,
-			self.y,
-			color,
-			DrawTextureParams {
-				source: Some(Rect::new(
-					self.frame as f32 * self.width,0.0,
-					self.width,self.heigth,
-				)),
-				..Default::default()
-			},
-		);
-
-		let exhaust_texture  = if self.is_high{ &self.exhaust_high } else { &self.exhaust_low };
-
-		draw_texture_ex(
-			&exhaust_texture,
-			self.x - 10.0, 
-			self.y + 60.0 / 2.0 - 7.0,
-			WHITE,
-			DrawTextureParams {
-				source: Some(Rect::new(
-					self.exhaust as f32 * 32.0,0.0,
-					32.0,16.0,
-				)),
-				..Default::default()
-			},
-		);
+		
 		
 		//draw_rectangle_lines(self.x, self.y, self.width, self.heigth, 1.0, RED);
-
+		if !self.is_dead{
+			self.draw_player();
+		}
 		self.draw_interface();
 
 		self.timer += 1;
@@ -201,9 +185,60 @@ impl Player {
 		}
 
 		if self.life == 0 {
-			return Some(GameState::GameOver);
+			if !self.is_dead {
+				self.is_dead = true;
+				self.boom = Some(Boom::new(self.x, self.y, self.explosion_texture.clone()));
+				play_sound(&self.sound_boom, PlaySoundParams { looped: false, volume: 0.5 });
+			}
+			
+			if let Some(boom) = &mut self.boom {
+				boom.draw();
+			}
+			
+			self.dead_timer += get_frame_time();
+			if self.dead_timer >= 2.0 {
+				return Some(GameState::GameOver);
+			}
 		}
 		None
+	}
+	pub fn draw_player(&mut self){
+		let color = if self.hit_timer > 0 {
+			self.hit_timer -= 1;
+			if self.hit_timer % 2 == 0 { RED } else { BLACK }
+		} else {
+			WHITE
+		};
+
+		draw_texture_ex(
+			&self.texture,
+			self.x,
+			self.y,
+			color,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.frame as f32 * self.width,0.0,
+					self.width,self.heigth,
+				)),
+				..Default::default()
+			},
+		);
+
+		let exhaust_texture  = if self.is_high || !self.controllable { &self.exhaust_high } else { &self.exhaust_low };
+
+		draw_texture_ex(
+			&exhaust_texture,
+			self.x - 10.0, 
+			self.y + 60.0 / 2.0 - 7.0,
+			WHITE,
+			DrawTextureParams {
+				source: Some(Rect::new(
+					self.exhaust as f32 * 32.0,0.0,
+					32.0,16.0,
+				)),
+				..Default::default()
+			},
+		);
 	}
 
 	pub fn draw_interface(&self){
@@ -243,6 +278,7 @@ impl Player {
 		if self.x + 10.0 < x && x < (self.x + self.width - 25.0) && self.y + 10.0 < y && y < (self.y + self.heigth - 25.0) {
 			self.hit_timer = 20;
 			self.life = self.life -1;
+			self.score = if self.score > 500 { self.score - 500 } else { 0 };
 			return true;
 		}
 		return false;

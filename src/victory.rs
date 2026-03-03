@@ -1,3 +1,4 @@
+use crate::utils::draw_loading;
 use macroquad::prelude::*;
 use std::{thread, time};
 use macroquad::audio::*;
@@ -21,6 +22,7 @@ pub struct Victory {
 	pub proto:ProtoPlayer,
 	pub shop_elements:Vec<Box<dyn MasterShopElement>>,
 	pub gold_texture: Texture2D,
+	pub texture_life: Texture2D,
 	pub frame_gold:u8,
 	pub timer: u8,
 	pub sound_key: Sound,
@@ -34,6 +36,7 @@ pub struct Victory {
 
 impl Victory {
 	pub async fn new(proto:ProtoPlayer) -> Self {
+		draw_loading().await;
 		let font_size = 200.0;
 		let text : String = "Shop".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
@@ -47,6 +50,8 @@ impl Victory {
 
 		let music = load_sound("assets/music/victory.ogg").await.unwrap();
 
+		let texture_life = load_texture("assets/player/life.png").await.unwrap();
+
 		Victory { 
 			text: text,
 			font_size : font_size,
@@ -57,6 +62,7 @@ impl Victory {
 			timer : 0,
 			proto:proto,
 			gold_texture:gold_texture.clone(),
+			texture_life,
 			shop_elements: vec![
 				Box::new(LifeShop::new(46.0, 300.0,gold_texture.clone(),&proto).await),
 				Box::new(ShootSpeedShop::new(292.0, 300.0,gold_texture.clone(),&proto).await),
@@ -129,6 +135,10 @@ impl Victory {
 	}
 
 	fn draw_gold(&self){
+		for i in 0..self.proto.life {
+			draw_texture(&self.texture_life, 10.0 + i as f32 * 40.0, 10.0, WHITE);
+		}
+
 		draw_texture_ex(
 			&self.gold_texture,
 			10.0, 
@@ -142,8 +152,11 @@ impl Victory {
 				..Default::default()
 			},
 		);
-		let gold = format!(" : {:04}", self.proto.money);
-		draw_text(&gold, 30.0, 40.0, 18.0, GOLD);
+		let text = format!(" : {:04}", self.proto.money);
+		draw_text(&text, 30.0, 40.0, 18.0, GOLD);
+
+		let score_text = format!("Score: {:08}", self.proto.score);
+		draw_text(&score_text, 10.0, 55.0, 18.0, WHITE);
 	}
 
 	fn draw_text(&self){

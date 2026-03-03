@@ -1,12 +1,16 @@
+#![windows_subsystem = "windows"]
+
 mod config;
 mod game;
 mod game_state;
 mod utils;
+mod icon;
 
 mod main_title;
 mod game_over;
 mod victory;
 mod congratulations;
+mod credits;
 
 mod playing;
 mod levels;
@@ -22,7 +26,6 @@ use macroquad::prelude::*;
 #[macroquad::main(window_conf)]
 async fn main() {
 
-	println!("Piou Piou");
 	rand::srand(miniquad::date::now() as u64);
 	
 	let mut game = Game::new();

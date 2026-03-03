@@ -1,7 +1,12 @@
 [package]
 name = "pioupiou"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
+authors = ["SkankyDev"]
+description = "A little shmup game"
 
 [dependencies]
 macroquad = { version = "0.4.14", features = ["audio"] }
+
+[build-dependencies]
+winres = "0.1"

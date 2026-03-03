@@ -14,6 +14,7 @@ pub struct GameOver {
 	pub sound_key: Sound,
 	pub sound_select: Sound,
 	pub music: Sound,
+	pub score: u32,
 	pub play_music:bool,
 }
 
@@ -22,7 +23,7 @@ pub struct GameOver {
 		
 
 impl GameOver {
-	pub async fn new() -> Self {
+	pub async fn new(score:u32) -> Self {
 		let font_size = 200.0;
 		let text : String = "Game Over".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
@@ -42,6 +43,8 @@ impl GameOver {
 			sound_select,
 			music,
 			play_music:true,
+			score,
+
 		}
 	}
 
@@ -63,7 +66,12 @@ impl GameOver {
 			GameState::Quite,
 		];
 
-		let mut y : f32 = self.font_size + 100.0;
+		let score_text = format!("Score : {:08}", self.score);
+		let dim = measure_text(&score_text, None, 40, 1.0);
+		let x = screen_width() / 2.0 - dim.width / 2.0;
+		draw_text(&score_text, x, self.y + 80.0, 40.0, WHITE);
+
+		let mut y : f32 = self.font_size + 200.0;
 		for (i, item) in items.iter().enumerate() {
 			let dim = measure_text(&item, None, 50, 1.0);
 			let x : f32 = screen_width() / 2.0 - dim.width / 2.0;

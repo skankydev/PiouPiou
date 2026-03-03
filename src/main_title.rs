@@ -49,7 +49,7 @@ impl MainTitle {
 		draw_text(&self.text, self.x, self.y, self.font_size, BLUE);
 		let items: Vec<String> = vec![
 			"New Game".to_string(),
-			"Option".to_string(),
+			"Credits".to_string(),
 			"Quit".to_string(),
 		];
 
@@ -64,9 +64,16 @@ impl MainTitle {
 			y += 60.0;
 		}
 
+		let help = "Use arrows to move and Space to shoot";
+		draw_text(help, 10.0, screen_height() - 10.0, 18.0, WHITE);
+
+		let version = format!("v{}", env!("CARGO_PKG_VERSION"));
+		let dim = measure_text(&version, None, 18, 1.0);
+		draw_text(&version, screen_width() - dim.width - 10.0, screen_height() - 10.0, 18.0, GRAY);
+
 		let result: Vec<GameState> = vec![
 			GameState::Playing,
-			GameState::Setting,
+			GameState::Credit,
 			GameState::Quite,
 		];
 		if is_key_pressed(KeyCode::Down) {

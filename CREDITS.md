@@ -26,3 +26,11 @@
   - https://hoveaudio.itch.io/
   - https://hoveaudio.itch.io/free-sci-fi-ui-sound-effects-pack
   - Free to use
+
+### Background music
+- Author: doranarasi
+  - https://doranarasi.com/
+  - https://doranarasi.itch.io/
+  - https://doranarasi.itch.io/shmup-midi-pack
+  - Free to use for commercial and non-commercial content
+  - Copyright belongs to doranarasi - redistribution not allowed

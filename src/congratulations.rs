@@ -1,3 +1,4 @@
+use crate::utils::draw_loading;
 use macroquad::prelude::*;
 use macroquad::audio::*;
 use std::{thread, time};
@@ -14,10 +15,15 @@ pub struct Congratulations {
 	pub sound_select: Sound,
 	pub music: Sound,
 	pub play_music:bool,
+	pub score: u32,
 }
 
+
+
+
 impl Congratulations {
-	pub async fn new() -> Self {
+	pub async fn new(score:u32) -> Self {
+		draw_loading().await;
 		let font_size = 150.0;
 		let text = "Congratulations!".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
@@ -32,6 +38,7 @@ impl Congratulations {
 			sound_key,sound_select,
 			music,
 			play_music:true,
+			score
 		}
 	}
 
@@ -48,10 +55,15 @@ impl Congratulations {
 		let dim = measure_text(sub, None, 40, 1.0);
 		draw_text(sub, screen_width() / 2.0 - dim.width / 2.0, self.y + 60.0, 40.0, WHITE);
 
+		let score_text = format!("Score : {:08}", self.score);
+		let dim = measure_text(&score_text, None, 40, 1.0);
+		let x = screen_width() / 2.0 - dim.width / 2.0;
+		draw_text(&score_text, x, self.y + 130.0, 40.0, WHITE);
+
 		let items = vec!["Main Menu".to_string(), "Quit".to_string()];
 		let result = vec![GameState::MainMenu, GameState::Quite];
 
-		let mut y = self.font_size + 140.0;
+		let mut y = self.font_size + 240.0;
 		for (i, item) in items.iter().enumerate() {
 			let dim = measure_text(item, None, 50, 1.0);
 			let x = screen_width() / 2.0 - dim.width / 2.0;

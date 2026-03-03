@@ -27,6 +27,8 @@ pub struct Playing {
 	pub music_intro:Sound,
 	pub music_loop:Sound,
 	pub intro_started:bool,
+	pub fade_timer: f32,
+	pub fade_volume: f32,
 
 }
 
@@ -67,8 +69,11 @@ impl Playing {
 			music_intro_duration:level.music_intro_duration,
 			music_started:false,
 			intro_started:false,
+			fade_timer:0.0,
+			fade_volume:0.0,
 
 		}
+
 	}
 
 	pub async fn update(&mut self) {
@@ -90,7 +95,7 @@ impl Playing {
 			for enemy in &mut self.enemy_manager.enemies {
 				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
 					bullet.set_out();
-					self.player.add_score(100);
+					self.player.add_score(93);
 				}
 			}
 		}
@@ -101,7 +106,7 @@ impl Playing {
 				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
 					enemy.is_hit(bullet.get_x(), bullet.get_y());
 					bullet.set_out();
-					self.player.add_score(100);
+					self.player.add_score(104);
 				}
 			}
 		}
@@ -153,7 +158,19 @@ impl Playing {
 			}
 		}
 		
-		self.is_victory = self.enemy_manager.is_victory() && self.bullet_manager.bullets_enemy.is_empty();
+
+		if self.is_victory{
+			self.fade_timer += get_frame_time();
+			self.fade_volume = (0.5 - self.fade_timer * 0.5).max(0.0);
+			set_sound_volume(&self.music_loop, self.fade_volume);
+
+			if self.fade_volume <= 0.0 {
+				stop_sound(&self.music_loop);
+			}
+		}else{
+
+			self.is_victory = self.enemy_manager.is_victory() && self.bullet_manager.bullets_enemy.is_empty();
+		}
 		
 	}
 
@@ -168,7 +185,12 @@ impl Playing {
 		if self.is_victory {
 			self.victory_timer += get_frame_time();
 			if self.victory_timer >= 2.0 {
-				return Some(GameState::Victory);
+				self.player.controllable = false;
+				self.player.x += 5.0;
+        
+				if self.player.x > screen_width() {
+					return Some(GameState::Victory);
+				}
 			}
 		}
 		None
