@@ -41,7 +41,7 @@ impl MouveSpeedShop {
 	}
 
 	pub fn draw_price(&self, proto: &ProtoPlayer){
-		let price_text = format!("{}", self.price);
+		let price_text = if proto.speed == self.max { "max".to_string() } else { format!("{}", self.price) };
 		let dim = measure_text(&price_text, None, 18, 1.0);
 
 		let color = if self.is_allow(proto) {GOLD} else {GRAY};

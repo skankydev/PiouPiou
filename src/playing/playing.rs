@@ -21,6 +21,7 @@ pub struct Playing {
 	pub is_victory: bool,
 	pub sound_hit:Sound,
 	pub sound_piou:Sound,
+	pub sound_gold:Sound,
 	pub music_timer: f32,
 	pub music_intro_duration: f32,  // en secondes
 	pub music_started: bool,
@@ -49,6 +50,7 @@ impl Playing {
 
 		let sound_hit = load_sound("assets/sound/hit.ogg").await.unwrap();
 		let sound_piou = load_sound("assets/sound/piou.ogg").await.unwrap();
+		let sound_gold = load_sound("assets/sound/gold.ogg").await.unwrap();
 
 		let music_intro = load_sound(&level.music_intro).await.unwrap();
 		let music_loop = load_sound(&level.music_loop).await.unwrap();
@@ -63,6 +65,7 @@ impl Playing {
 			is_victory:false,
 			sound_hit,
 			sound_piou,
+			sound_gold,
 			music_intro,
 			music_loop,
 			music_timer:0.0,
@@ -79,11 +82,11 @@ impl Playing {
 	pub async fn update(&mut self) {
 		self.music_timer += get_frame_time();
 		if !self.intro_started {
-			play_sound(&self.music_intro, PlaySoundParams { looped: false, volume: 0.5 });
+			play_sound(&self.music_intro, PlaySoundParams { looped: false, volume: 0.4 });
 			self.intro_started = true;
 		}
 		if !self.music_started && self.music_timer >= self.music_intro_duration {
-			play_sound(&self.music_loop, PlaySoundParams { looped: true, volume: 0.5 });
+			play_sound(&self.music_loop, PlaySoundParams { looped: true, volume: 0.4 });
 			self.music_started = true;
 		}
 
@@ -125,7 +128,7 @@ impl Playing {
 		//enemy bullet
 		for bullet in &mut self.bullet_manager.bullets_enemy {
 			if self.player.is_hit(bullet.get_x(), bullet.get_y()) {
-				play_sound(&self.sound_hit, PlaySoundParams{ looped:false,volume:0.3 } );
+				play_sound(&self.sound_hit, PlaySoundParams{ looped:false,volume:0.5 } );
 				bullet.set_out();
 			}
 		}
@@ -134,6 +137,7 @@ impl Playing {
 		for drop in &mut self.enemy_manager.drops {
 			//is_collected(&mut self, px: f32, py: f32, pw: f32, ph: f32)
 			if drop.is_collected(self.player.x,self.player.y,self.player.width,self.player.heigth) {
+				play_sound(&self.sound_gold, PlaySoundParams{ looped:false,volume:0.5 } );
 				self.player.add_money(drop.get_value());
 			}
 		}
@@ -161,7 +165,7 @@ impl Playing {
 
 		if self.is_victory{
 			self.fade_timer += get_frame_time();
-			self.fade_volume = (0.5 - self.fade_timer * 0.5).max(0.0);
+			self.fade_volume = (0.5 - (self.fade_timer / 3.0) * 0.5).max(0.0);
 			set_sound_volume(&self.music_loop, self.fade_volume);
 
 			if self.fade_volume <= 0.0 {

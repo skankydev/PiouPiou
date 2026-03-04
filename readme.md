@@ -1,4 +1,8 @@
-# 🎮 PiouPiou
+<h1>
+  <img src="logo.png" alt="PHPMyMongoAdmin Logo" height="60" style="vertical-align: middle; margin-right: 10px;">
+  Piou Piou
+</h1>
+
 
 A small project to discover Rust — syntax, ownership, cargo, and all that jazz.
 
@@ -27,3 +31,10 @@ A big thank you to the talented people who made their assets available:
 - **Kenney** — Sci-Fi sound effects (CC0) — https://kenney.nl/
 - **Hove Audio** — Sci-Fi UI sound effects — https://hoveaudio.itch.io/
 - **doranarasi** — Background music — https://doranarasi.com/
+
+## Play PiouPiou
+
+PiouPiou is available for free on itch.io!
+
+- [Download](https://skankydev.itch.io/pioupiou)
+

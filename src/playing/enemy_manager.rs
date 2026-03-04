@@ -47,7 +47,7 @@ impl EnemyManager {
 		let basic_texture = load_texture("assets/enemies/basic.png").await.unwrap();
 		let explosion_texture = load_texture("assets/enemies/boom.png").await.unwrap();
 
-		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
+		let gold_texture = load_texture("assets/drop/big_gold.png").await.unwrap();
 		let silver_texture = load_texture("assets/drop/silver.png").await.unwrap();
 
 		let sound_boom = load_sound("assets/sound/boom.ogg").await.unwrap();
@@ -100,7 +100,7 @@ impl EnemyManager {
 
 			if enemy.is_dead() {
 				self.explosions.push(Boom::new(enemy.get_x(),enemy.get_y() - 37.50,self.explosion_texture.clone()));
-				play_sound(&self.sound_boom, PlaySoundParams{ looped:false,volume:0.3 } );
+				play_sound(&self.sound_boom, PlaySoundParams{ looped:false,volume:0.5 } );
 				if let Some((drop_type, count)) = enemy.get_drop() {
 					for i in 0..count {
 						let drop_x = enemy.get_x()+(30.0 * i as f32);

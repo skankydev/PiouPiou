@@ -21,7 +21,7 @@ pub struct RoketShop {
 impl RoketShop {
 	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/bullet/roket.png").await.unwrap();
-		let price = proto.roket_level as u32 * 200 + 200;
+		let price = proto.roket_level as u32 * 150 + 150;
 		RoketShop {
 			x,y,texture,
 			price,
@@ -36,7 +36,8 @@ impl RoketShop {
 	}
 
 	pub fn draw_price(&self, proto: &ProtoPlayer){
-		let price_text = format!("{}", self.price);
+		let price_text = if proto.roket_level == self.max { "max".to_string() } else { format!("{}", self.price) };
+		//let price_text = format!("{}", self.price);
 		let dim = measure_text(&price_text, None, 18, 1.0);
 
 		let color = if self.is_allow(proto) {GOLD} else {GRAY};
@@ -121,7 +122,7 @@ impl MasterShopElement for RoketShop {
 		if self.is_allow(proto) {
 			proto.roket_level += 1;
 			proto.money -= self.price;
-			self.price = proto.roket_level as u32 * 200 + 200;
+			self.price = proto.roket_level as u32 * 150 + 150;
 			return true;
 		}
 		return false;

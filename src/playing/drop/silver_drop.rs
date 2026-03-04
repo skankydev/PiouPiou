@@ -22,8 +22,8 @@ impl SilverDrop {
 		SilverDrop {
 			x : x,
 			y : y,
-			width : 18.0,
-			heigth : 25.0,
+			width : 27.0,
+			heigth : 30.0,
 			texture : texture,
 			timer : 0,
 			life_timer:0.0,
@@ -39,7 +39,7 @@ impl MasterDrop for SilverDrop {
 	fn update(&mut self){
 		self.life_timer += get_frame_time();
 		self.x = self.x - 0.5;
-		if self.life_timer > 5.0 || self.x < 0.0 {
+		if self.life_timer > 6.0 || self.x < 0.0 {
 			self.is_not_over = false;
 		}
 	}
