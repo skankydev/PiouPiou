@@ -9,23 +9,23 @@ pub struct ProtoPlayer {
 	pub life : u8,
 	pub shoot_cooldown: f32,
 	pub shoot_level:u8,
-	pub roket_level:u8,
+	pub rocket_level:u8,
 }
 /*
-valeur max/min : 
+valeur max/min :
 
 speed:3.0,
 life:5,
 shoot_cooldown:0.2,
 shoot_level:3,
-roket_level:2,
+rocket_level:2,
 
-value default : 
+value default :
 speed:1.5,
 life:5,
 shoot_cooldown:0.5,
 shoot_level:1,
-roket_level:0,
+rocket_level:0,
 
 */
 impl ProtoPlayer {
@@ -37,7 +37,7 @@ impl ProtoPlayer {
 			life:5,
 			shoot_cooldown:0.5,
 			shoot_level:1,
-			roket_level:0,
+			rocket_level:0,
 		}
 
 	}
@@ -50,7 +50,7 @@ impl ProtoPlayer {
 			shoot_cooldown: player.shoot_cooldown,
 			shoot_level: player.shoot_level,
 			money:player.money,
-			roket_level:player.roket_level,
+			rocket_level:player.rocket_level,
 		}
 	}
 }

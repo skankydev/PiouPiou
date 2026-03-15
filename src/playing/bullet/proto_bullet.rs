@@ -3,7 +3,7 @@
 pub enum BulletType {
 	Big,
 	Massive,
-	Roket,
+	Rocket,
 	Default,
 }
 
@@ -27,12 +27,12 @@ impl ProtoBullet {
 		}
 	}
 
-	pub fn new_roket(x: f32, y: f32, topdown:bool) -> Self {
+	pub fn new_rocket(x: f32, y: f32, topdown:bool) -> Self {
 		ProtoBullet {
 			x, y, topdown,
 			angle:0.0,
 			target: true,
-			bullet_type: BulletType::Roket,
+			bullet_type: BulletType::Rocket,
 		}
 	}
 

@@ -3,7 +3,7 @@ use crate::playing::proto_player::ProtoPlayer;
 use crate::shop::master_shop_element::MasterShopElement;
 use macroquad::prelude::*;
 
-pub struct RoketShop {
+pub struct RocketShop {
 	pub x:f32,
 	pub y:f32,
 	pub price:u32,
@@ -13,16 +13,16 @@ pub struct RoketShop {
 	pub gold_texture:Texture2D,
 	pub frame_gold:u8,
 	pub timer_gold:u8,
-	pub frame_roket:u8,
-	pub timer_roket:u8,
+	pub frame_rocket:u8,
+	pub timer_rocket:u8,
 }
 
 
-impl RoketShop {
+impl RocketShop {
 	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, proto: &ProtoPlayer) -> Self {
-		let texture = load_texture("assets/bullet/roket.png").await.unwrap();
-		let price = proto.roket_level as u32 * 150 + 150;
-		RoketShop {
+		let texture = load_texture("assets/bullet/rocket.png").await.unwrap();
+		let price = proto.rocket_level as u32 * 150 + 150;
+		RocketShop {
 			x,y,texture,
 			price,
 			max:2,
@@ -30,13 +30,13 @@ impl RoketShop {
 			gold_texture,
 			frame_gold:0,
 			timer_gold:0,
-			frame_roket:0,
-			timer_roket:0,
+			frame_rocket:0,
+			timer_rocket:0,
 		}
 	}
 
 	pub fn draw_price(&self, proto: &ProtoPlayer){
-		let price_text = if proto.roket_level == self.max { "max".to_string() } else { format!("{}", self.price) };
+		let price_text = if proto.rocket_level == self.max { "max".to_string() } else { format!("{}", self.price) };
 		//let price_text = format!("{}", self.price);
 		let dim = measure_text(&price_text, None, 18, 1.0);
 
@@ -58,12 +58,12 @@ impl RoketShop {
 	}
 
 	pub fn is_allow(&self,proto: &ProtoPlayer) -> bool{
-		return self.price <= proto.money && proto.roket_level < self.max
+		return self.price <= proto.money && proto.rocket_level < self.max
 	}
 
 }
 
-impl MasterShopElement for RoketShop {
+impl MasterShopElement for RocketShop {
 
 	fn draw(&mut self, proto: &ProtoPlayer){
 
@@ -75,8 +75,8 @@ impl MasterShopElement for RoketShop {
 		let zone_y = self.y + 30.0;
 		let zone_w = 175.0;
 		let zone_h = 60.0;
-		let width = 15.0;
-		let heigth = 28.0;
+		let width = 21.0;
+		let heigth = 39.0;
 
 		draw_texture_ex(
 			&self.texture,
@@ -85,7 +85,7 @@ impl MasterShopElement for RoketShop {
 			WHITE,
 			DrawTextureParams {
 				source: Some(Rect::new(
-					self.frame_roket as f32 * width,0.0,
+					self.frame_rocket as f32 * width,0.0,
 					width,heigth,
 				)),
 				//rotation: self.angle,
@@ -94,7 +94,7 @@ impl MasterShopElement for RoketShop {
 			},
 		);
 
-		let titre = format!("Roket : {}", proto.roket_level);
+		let titre = format!("Rocket : {}", proto.rocket_level);
 		let dim = measure_text(&titre, None, 20, 1.0);
 		draw_text(&titre, self.x + 100.0 - dim.width / 2.0, self.y + 160.0, 20.0, WHITE);
 
@@ -108,21 +108,21 @@ impl MasterShopElement for RoketShop {
 			}
 		}
 
-		self.timer_roket += 1;
-		if self.timer_roket >= 15 {
-			self.timer_roket = 0;
-			self.frame_roket += 1;
-			if self.frame_roket > 4 {
-				self.frame_roket = 0;
+		self.timer_rocket += 1;
+		if self.timer_rocket >= 15 {
+			self.timer_rocket = 0;
+			self.frame_rocket += 1;
+			if self.frame_rocket > 4 {
+				self.frame_rocket = 0;
 			}
 		}
 	}
 	
 	fn buy(&mut self,proto: &mut ProtoPlayer) -> bool{
 		if self.is_allow(proto) {
-			proto.roket_level += 1;
+			proto.rocket_level += 1;
 			proto.money -= self.price;
-			self.price = proto.roket_level as u32 * 150 + 150;
+			self.price = proto.rocket_level as u32 * 150 + 150;
 			return true;
 		}
 		return false;

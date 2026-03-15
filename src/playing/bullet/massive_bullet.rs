@@ -13,7 +13,7 @@ pub struct MassiveBullet {
 	pub frame : u8,
 	pub timer : u8,
 	//pub speed : f32,
-	//pub angle : f32,
+	pub angle : f32,
 
 }
 
@@ -28,13 +28,13 @@ impl MassiveBullet {
 			y : y,
 			dx: angle_rad.cos() * speed,
 			dy: angle_rad.sin() * speed,
-			width :17.0,
-			heigth : 17.0,
+			width : 28.0,
+			heigth : 8.0,
 			active : true,
 			texture : texture,
 			frame : 0,
 			timer : 0,
-			//angle : angle_rad,
+			angle : angle_rad,
 			//speed : speed ,
 		}
 	}
@@ -53,6 +53,9 @@ impl MasterBullet for MassiveBullet {
 
 	fn draw(&mut self) {
 
+		let cx = self.x + self.width / 2.0;
+		let cy = self.y + self.heigth / 2.0;
+
 		draw_texture_ex(
 			&self.texture,
 			self.x,
@@ -63,6 +66,8 @@ impl MasterBullet for MassiveBullet {
 					self.frame as f32 * self.width,0.0,
 					self.width,self.heigth,
 				)),
+				rotation: self.angle,
+				pivot: Some(vec2(cx, cy)),
 				..Default::default()
 			},
 		);
@@ -71,7 +76,7 @@ impl MasterBullet for MassiveBullet {
 		if self.timer >= 15 {
 			self.timer = 0;
 			self.frame += 1;
-			if self.frame > 2 {
+			if self.frame > 3 {
 				self.frame = 0;
 			}
 		}
@@ -87,6 +92,8 @@ impl MasterBullet for MassiveBullet {
 		return self.y;
 	}
 
+	fn get_width(&self) -> f32 { self.width }
+	fn get_height(&self) -> f32 { self.heigth }
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
 	fn set_target(&mut self, _x: f32, _y: f32) {}

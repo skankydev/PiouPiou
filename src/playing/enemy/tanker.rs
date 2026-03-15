@@ -108,19 +108,11 @@ impl MasterEnemy for Tanker {
 
 	}
 
-	fn is_hit(&mut self, x: f32, y: f32) -> bool { 
-
-
-		if self.life == 0 {
-			return false;
-		}
-
-		if self.x < x && x < (self.x + self.width) && self.y < y && y < (self.y + self.heigth) {
+	fn take_hit(&mut self) {
+		if self.life > 0 {
 			self.hit_timer = 10;
-			self.life = self.life -1;
-			return true;
+			self.life -= 1;
 		}
-		return false;
 	}
 
 	fn get_x(&self) -> f32 {
