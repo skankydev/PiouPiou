@@ -61,7 +61,7 @@ impl Congratulations {
 		draw_text(&score_text, x, self.y + 130.0, 40.0, WHITE);
 
 		let items = vec!["Main Menu".to_string(), "Quit".to_string()];
-		let result = vec![GameState::MainMenu, GameState::Quite];
+		let result = vec![GameState::MainMenu, GameState::Quit];
 
 		let mut y = self.font_size + 240.0;
 		for (i, item) in items.iter().enumerate() {

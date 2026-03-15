@@ -109,7 +109,7 @@ impl Game {
 				self.credit = Some(Credits::new().await);
 				self.congratulations = None;
 			}
-			GameState::Quite => {
+			GameState::Quit => {
 				std::process::exit(0);
 			}
 		}

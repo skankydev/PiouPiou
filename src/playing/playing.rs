@@ -103,8 +103,8 @@ impl Playing {
 			}
 		}
 
-		//player roket
-		for bullet in &mut self.bullet_manager.bullets_roket {
+		//player rocket
+		for bullet in &mut self.bullet_manager.bullets_rocket {
 			for enemy in &mut self.enemy_manager.enemies {
 				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
 					enemy.is_hit(bullet.get_x(), bullet.get_y());
@@ -114,14 +114,14 @@ impl Playing {
 			}
 		}
 
-		for (i, roket) in self.bullet_manager.bullets_roket.iter_mut().enumerate() {
+		for (i, rocket) in self.bullet_manager.bullets_rocket.iter_mut().enumerate() {
 			if let Some(enemy) = self.enemy_manager.enemies.get(i) {
-				roket.set_target(
+				rocket.set_target(
 					enemy.get_x() + enemy.get_width() / 2.0,
 					enemy.get_y() + enemy.get_height() / 2.0,
 				);
 			} else {
-				roket.set_target(screen_width() + 100.0, roket.get_y());
+				rocket.set_target(screen_width() + 100.0, rocket.get_y());
 			}
 		}
 
@@ -153,9 +153,9 @@ impl Playing {
 			self.bullet_manager.add_enemy_bullet(bullet_enemy);
 		}
 
-		if let Some((new_bullet,is_roket)) = self.player.update() {
-			if is_roket {
-				self.bullet_manager.add_player_roket(new_bullet);
+		if let Some((new_bullet,is_rocket)) = self.player.update() {
+			if is_rocket {
+				self.bullet_manager.add_player_rocket(new_bullet);
 			}else{
 				self.bullet_manager.add_player_bullet(new_bullet);
 				play_sound(&self.sound_piou, PlaySoundParams{ looped:false,volume:0.5 } );

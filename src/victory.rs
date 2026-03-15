@@ -7,8 +7,8 @@ use macroquad::audio::*;
 use crate::shop::life_shop::LifeShop;
 use crate::shop::shoot_speed_shop::ShootSpeedShop;
 use crate::shop::shoot_level_shop::ShootLevelShop;
-use crate::shop::mouve_speed_shop::MouveSpeedShop;
-use crate::shop::roket_shop::RoketShop;
+use crate::shop::move_speed_shop::MoveSpeedShop;
+use crate::shop::rocket_shop::RocketShop;
 use crate::shop::master_shop_element::MasterShopElement;
 use crate::game_state::GameState;
 
@@ -67,8 +67,8 @@ impl Victory {
 				Box::new(LifeShop::new(46.0, 300.0,gold_texture.clone(),&proto).await),
 				Box::new(ShootSpeedShop::new(292.0, 300.0,gold_texture.clone(),&proto).await),
 				Box::new(ShootLevelShop::new(538.0, 300.0,gold_texture.clone(),&proto).await),
-				Box::new(MouveSpeedShop::new(784.0, 300.0,gold_texture.clone(),&proto).await),
-				Box::new(RoketShop::new(1030.0, 300.0,gold_texture.clone(),&proto).await),
+				Box::new(MoveSpeedShop::new(784.0, 300.0,gold_texture.clone(),&proto).await),
+				Box::new(RocketShop::new(1030.0, 300.0,gold_texture.clone(),&proto).await),
 			],
 			sound_key,
 			sound_select,

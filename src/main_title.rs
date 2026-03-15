@@ -74,7 +74,7 @@ impl MainTitle {
 		let result: Vec<GameState> = vec![
 			GameState::Playing,
 			GameState::Credit,
-			GameState::Quite,
+			GameState::Quit,
 		];
 		if is_key_pressed(KeyCode::Down) {
 			if self.selected >= 2 {
