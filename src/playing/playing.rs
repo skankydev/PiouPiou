@@ -19,6 +19,7 @@ pub struct Playing {
 	pub bullet_manager: BulletManager,
 	pub victory_timer: f32,
 	pub is_victory: bool,
+	pub paused: bool,
 	pub sound_hit:Sound,
 	pub sound_piou:Sound,
 	pub sound_gold:Sound,
@@ -63,6 +64,7 @@ impl Playing {
 			bullet_manager:bullet_manager,
 			victory_timer: 0.0,
 			is_victory:false,
+			paused: false,
 			sound_hit,
 			sound_piou,
 			sound_gold,
@@ -80,6 +82,10 @@ impl Playing {
 	}
 
 	pub async fn update(&mut self) {
+		if is_key_pressed(KeyCode::Escape) || is_key_pressed(KeyCode::P) {
+			self.paused = !self.paused;
+		}
+
 		self.music_timer += get_frame_time();
 		if !self.intro_started {
 			play_sound(&self.music_intro, PlaySoundParams { looped: false, volume: 0.4 });
@@ -89,6 +95,8 @@ impl Playing {
 			play_sound(&self.music_loop, PlaySoundParams { looped: true, volume: 0.4 });
 			self.music_started = true;
 		}
+
+		if self.paused { return; }
 
 		self.background.update();
 		self.bullet_manager.update();
@@ -184,6 +192,13 @@ impl Playing {
 		self.bullet_manager.draw();
 		if let Some(new_state) = self.player.draw() {
 			return Some(new_state);
+		}
+
+		if self.paused {
+			draw_rectangle(0.0, 0.0, screen_width(), screen_height(), Color::new(0.0, 0.0, 0.0, 0.8));
+			let text = "PAUSE";
+			let dim = measure_text(text, None, 80, 1.0);
+			draw_text(text, screen_width() / 2.0 - dim.width / 2.0, screen_height() / 2.0 + dim.height / 2.0, 80.0, GOLD);
 		}
 
 		if self.is_victory {

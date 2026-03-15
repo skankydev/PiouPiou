@@ -22,12 +22,12 @@ congratulations.rs    — écran fin de jeu
 credits.rs            — écran crédits
 
 playing/
-  playing.rs          — boucle de jeu principale
+  playing.rs          — boucle de jeu principale (pause via Escape/P)
   player.rs           — entité joueur, contrôles, armes
   proto_player.rs     — données joueur sérialisables (transfert entre scènes)
   background.rs       — système de parallaxe
   layer.rs            — layer parallaxe individuelle
-  enemy_manager.rs    — spawn des vagues, gestion des ennemis
+  enemy_manager.rs    — spawn des vagues, gestion des ennemis, barre de progression
   bullet_manager.rs   — gestion des bullets (joueur, ennemi, roquettes)
   boom.rs             — animation explosion
   enemy/
@@ -40,10 +40,10 @@ playing/
     master_bullet.rs  — trait MasterBullet
     proto_bullet.rs   — données bullet + enum BulletType
     player_bullet.rs  — bullet joueur
-    enemy_bullet.rs   — bullet ennemi standard
+    enemy_bullet.rs   — bullet ennemi standard (rotation selon angle, 23x20, 3 frames)
     big_bullet.rs     — bullet lourde (Basic enemy)
-    massive_bullet.rs — bullet massive (Tanker enemy)
-    roket_bullet.rs   — roquette guidée (2 phases : lancement + guidage)
+    massive_bullet.rs — bullet massive (Tanker enemy, rotation selon angle, 28x8, 4 frames)
+    rocket_bullet.rs  — roquette guidée (2 phases : lancement + guidage)
   drop/
     master_drop.rs    — trait MasterDrop
     gold_drop.rs      — drop or (valeur 20)
@@ -64,8 +64,8 @@ shop/
   life_shop.rs           — achat vie (coût 100)
   shoot_speed_shop.rs    — cadence de tir (coût scalable)
   shoot_level_shop.rs    — niveau de dispersion des bullets
-  mouve_speed_shop.rs    — vitesse de déplacement
-  roket_shop.rs          — niveau de roquettes
+  move_speed_shop.rs     — vitesse de déplacement
+  rocket_shop.rs         — niveau de roquettes
 ```
 
 ## Patterns architecturaux
@@ -79,13 +79,16 @@ shop/
 - Sprites : atlas horizontaux (N frames × largeur par texture)
 - Spawn ennemis à x = screen_width() (1280), retirés à x < -200
 - Collision : AABB via `rect_hit()` dans `utils.rs`
+- Bullets directionnels : stockent `angle` en radians, utilisent `rotation` + `pivot` dans `DrawTextureParams`
+
+## Chargement des textures
+Les textures sont chargées **une seule fois** par les managers (`EnemyManager`, `BulletManager`) dans leur `new()`. Elles sont ensuite passées par `.clone()` à chaque entité — en macroquad, `.clone()` sur une `Texture2D` copie uniquement le pointeur GPU (pas les données), c'est donc peu coûteux.
 
 ## Points d'attention
 - `icon.rs` : 8000+ lignes de pixel data — ne jamais modifier manuellement
 - Hitbox joueur (`175x60`) = taille du sprite, probablement trop grande pour un shmup
-- Pas de système de pause actuellement
+- Pause : `Escape` ou `P` dans `Playing` — le timer de musique continue, le reste est figé
 - Pas de sauvegarde du high score
-- Chargement des textures : chaque ennemi charge sa texture à l'instanciation
 
 ## Assets (`assets/`)
 - `textures/` : PNG pour bullets, ennemis, drops, backgrounds, player
