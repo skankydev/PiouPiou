@@ -218,8 +218,8 @@ impl Game {
 			}
 		}
 
-		let fps_count : String = format!("FPS: {}", get_fps());
+		/*let fps_count : String = format!("FPS: {}", get_fps());
 		let dim_fps = measure_text(&fps_count, None, 20, 1.0);
-		draw_text(&fps_count, screen_width() - dim_fps.width - 20.0, 20.0, 20.0, WHITE);
+		draw_text(&fps_count, screen_width() - dim_fps.width - 20.0, 20.0, 20.0, WHITE);*/
 	}
 }
