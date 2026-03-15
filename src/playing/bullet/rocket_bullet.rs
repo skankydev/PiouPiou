@@ -131,6 +131,8 @@ impl MasterBullet for RocketBullet {
 		return self.y;
 	}
 
+	fn get_width(&self) -> f32 { self.width }
+	fn get_height(&self) -> f32 { self.heigth }
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
 

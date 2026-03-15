@@ -104,7 +104,8 @@ impl Playing {
 		//player bullet
 		for bullet in &mut self.bullet_manager.bullets_player {
 			for enemy in &mut self.enemy_manager.enemies {
-				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
+				if enemy.get_hitbox().overlaps(&bullet.get_hitbox()) {
+					enemy.take_hit();
 					bullet.set_out();
 					self.player.add_score(93);
 				}
@@ -114,8 +115,8 @@ impl Playing {
 		//player rocket
 		for bullet in &mut self.bullet_manager.bullets_rocket {
 			for enemy in &mut self.enemy_manager.enemies {
-				if enemy.is_hit(bullet.get_x(), bullet.get_y()) {
-					enemy.is_hit(bullet.get_x(), bullet.get_y());
+				if enemy.get_hitbox().overlaps(&bullet.get_hitbox()) {
+					enemy.take_hit();
 					bullet.set_out();
 					self.player.add_score(104);
 				}
@@ -135,7 +136,7 @@ impl Playing {
 
 		//enemy bullet
 		for bullet in &mut self.bullet_manager.bullets_enemy {
-			if self.player.is_hit(bullet.get_x(), bullet.get_y()) {
+			if self.player.is_hit(bullet.get_x() + bullet.get_width() / 2.0, bullet.get_y() + bullet.get_height() / 2.0) {
 				play_sound(&self.sound_hit, PlaySoundParams{ looped:false,volume:0.5 } );
 				bullet.set_out();
 			}
