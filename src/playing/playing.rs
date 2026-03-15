@@ -11,6 +11,7 @@ use crate::playing::enemy_manager::EnemyManager;
 use crate::playing::proto_player::ProtoPlayer;
 use crate::playing::player::Player;
 use crate::game_state::GameState;
+use crate::save::SaveData;
 
 pub struct Playing {
 	pub player: Player,
@@ -20,23 +21,24 @@ pub struct Playing {
 	pub victory_timer: f32,
 	pub is_victory: bool,
 	pub paused: bool,
-	pub sound_hit:Sound,
-	pub sound_piou:Sound,
-	pub sound_gold:Sound,
+	pub sound_hit: Sound,
+	pub sound_piou: Sound,
+	pub sound_gold: Sound,
 	pub music_timer: f32,
-	pub music_intro_duration: f32,  // en secondes
+	pub music_intro_duration: f32,
 	pub music_started: bool,
-	pub music_intro:Sound,
-	pub music_loop:Sound,
-	pub intro_started:bool,
+	pub music_intro: Sound,
+	pub music_loop: Sound,
+	pub intro_started: bool,
 	pub fade_timer: f32,
 	pub fade_volume: f32,
-
+	pub music_volume: f32,
+	pub sfx_volume: f32,
 }
 
 impl Playing {
-	
-	pub async fn new(level:Level,proto: ProtoPlayer) -> Self {
+
+	pub async fn new(level:Level, proto: ProtoPlayer) -> Self {
 		draw_loading().await;
 		let background = match level.background_type {
 			BackgroundType::Desert => Background::new_desert().await,
@@ -45,7 +47,7 @@ impl Playing {
 			BackgroundType::Skies  => Background::new_skies().await,
 		};
 		let bullet_manager = BulletManager::new().await;
-		let enemy_manager = EnemyManager::new(level.waves,level.level).await;
+		let enemy_manager = EnemyManager::new(level.waves, level.level).await;
 		let player = Player::new(proto).await;
 		draw_loading().await;
 
@@ -57,26 +59,29 @@ impl Playing {
 		let music_loop = load_sound(&level.music_loop).await.unwrap();
 		draw_loading().await;
 
+		let save = SaveData::load();
+
 		Playing {
 			player: player,
 			background: background,
-			enemy_manager:enemy_manager,
-			bullet_manager:bullet_manager,
+			enemy_manager: enemy_manager,
+			bullet_manager: bullet_manager,
 			victory_timer: 0.0,
-			is_victory:false,
+			is_victory: false,
 			paused: false,
 			sound_hit,
 			sound_piou,
 			sound_gold,
 			music_intro,
 			music_loop,
-			music_timer:0.0,
-			music_intro_duration:level.music_intro_duration,
-			music_started:false,
-			intro_started:false,
-			fade_timer:0.0,
-			fade_volume:0.0,
-
+			music_timer: 0.0,
+			music_intro_duration: level.music_intro_duration,
+			music_started: false,
+			intro_started: false,
+			fade_timer: 0.0,
+			fade_volume: 0.0,
+			music_volume: save.music_volume,
+			sfx_volume: save.sfx_volume,
 		}
 
 	}
@@ -88,11 +93,11 @@ impl Playing {
 
 		self.music_timer += get_frame_time();
 		if !self.intro_started {
-			play_sound(&self.music_intro, PlaySoundParams { looped: false, volume: 0.4 });
+			play_sound(&self.music_intro, PlaySoundParams { looped: false, volume: self.music_volume });
 			self.intro_started = true;
 		}
 		if !self.music_started && self.music_timer >= self.music_intro_duration {
-			play_sound(&self.music_loop, PlaySoundParams { looped: true, volume: 0.4 });
+			play_sound(&self.music_loop, PlaySoundParams { looped: true, volume: self.music_volume });
 			self.music_started = true;
 		}
 
@@ -137,54 +142,49 @@ impl Playing {
 		//enemy bullet
 		for bullet in &mut self.bullet_manager.bullets_enemy {
 			if self.player.is_hit(bullet.get_x() + bullet.get_width() / 2.0, bullet.get_y() + bullet.get_height() / 2.0) {
-				play_sound(&self.sound_hit, PlaySoundParams{ looped:false,volume:0.5 } );
+				play_sound(&self.sound_hit, PlaySoundParams { looped: false, volume: self.sfx_volume });
 				bullet.set_out();
 			}
 		}
 
 		//drop
 		for drop in &mut self.enemy_manager.drops {
-			//is_collected(&mut self, px: f32, py: f32, pw: f32, ph: f32)
-			if drop.is_collected(self.player.x,self.player.y,self.player.width,self.player.heigth) {
-				play_sound(&self.sound_gold, PlaySoundParams{ looped:false,volume:0.5 } );
+			if drop.is_collected(self.player.x, self.player.y, self.player.width, self.player.heigth) {
+				play_sound(&self.sound_gold, PlaySoundParams { looped: false, volume: self.sfx_volume });
 				self.player.add_money(drop.get_value());
 			}
 		}
 
-
-
-		if let Some(mut bullet_enemy) = self.enemy_manager.update(){
+		if let Some(mut bullet_enemy) = self.enemy_manager.update() {
 			for proto in bullet_enemy.iter_mut() {
 				if proto.target {
-					proto.angle = ((self.player.y + self.player.heigth/2.0) - proto.y).atan2( (self.player.x + self.player.width/2.0)  - proto.x).to_degrees();
+					proto.angle = ((self.player.y + self.player.heigth/2.0) - proto.y).atan2( (self.player.x + self.player.width/2.0) - proto.x).to_degrees();
 				}
 			}
 			self.bullet_manager.add_enemy_bullet(bullet_enemy);
 		}
 
-		if let Some((new_bullet,is_rocket)) = self.player.update() {
+		if let Some((new_bullet, is_rocket)) = self.player.update() {
 			if is_rocket {
 				self.bullet_manager.add_player_rocket(new_bullet);
-			}else{
+			} else {
 				self.bullet_manager.add_player_bullet(new_bullet);
-				play_sound(&self.sound_piou, PlaySoundParams{ looped:false,volume:0.5 } );
+				play_sound(&self.sound_piou, PlaySoundParams { looped: false, volume: self.sfx_volume });
 			}
 		}
-		
 
-		if self.is_victory{
+		if self.is_victory {
 			self.fade_timer += get_frame_time();
-			self.fade_volume = (0.5 - (self.fade_timer / 3.0) * 0.5).max(0.0);
+			self.fade_volume = (self.music_volume * (1.0 - self.fade_timer / 3.0)).max(0.0);
 			set_sound_volume(&self.music_loop, self.fade_volume);
 
 			if self.fade_volume <= 0.0 {
 				stop_sound(&self.music_loop);
 			}
-		}else{
-
+		} else {
 			self.is_victory = self.enemy_manager.is_victory() && self.bullet_manager.bullets_enemy.is_empty();
 		}
-		
+
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
@@ -207,7 +207,7 @@ impl Playing {
 			if self.victory_timer >= 2.0 {
 				self.player.controllable = false;
 				self.player.x += 5.0;
-        
+
 				if self.player.x > screen_width() {
 					return Some(GameState::Victory);
 				}

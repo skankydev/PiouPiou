@@ -1,15 +1,18 @@
 use macroquad::prelude::*;
 use macroquad::audio::*;
 use crate::game_state::GameState;
+use crate::save::SaveData;
 
 pub struct Credits {
 	pub sound_select: Sound,
+	pub sfx_volume: f32,
 }
 
 impl Credits {
 	pub async fn new() -> Self {
 		let sound_select = load_sound("assets/sound/select.ogg").await.unwrap();
-		Credits { sound_select }
+		let save = SaveData::load();
+		Credits { sound_select, sfx_volume: save.sfx_volume }
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
@@ -51,7 +54,7 @@ impl Credits {
 		draw_text(back, cx - dim.width / 2.0, screen_height() - 30.0, 22.0, YELLOW);
 
 		if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) || is_key_pressed(KeyCode::Escape) {
-			play_sound_once(&self.sound_select);
+			play_sound(&self.sound_select, PlaySoundParams { looped: false, volume: self.sfx_volume });
 			return Some(GameState::MainMenu);
 		}
 		None

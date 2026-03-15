@@ -7,5 +7,6 @@ pub enum GameState {
 	GameOver,
 	Victory,
 	Credit,
+	Options,
 	Quit,
 }

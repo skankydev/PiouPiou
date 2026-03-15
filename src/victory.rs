@@ -11,6 +11,7 @@ use crate::shop::move_speed_shop::MoveSpeedShop;
 use crate::shop::rocket_shop::RocketShop;
 use crate::shop::master_shop_element::MasterShopElement;
 use crate::game_state::GameState;
+use crate::save::SaveData;
 
 use crate::playing::proto_player::ProtoPlayer;
 pub struct Victory {
@@ -31,7 +32,8 @@ pub struct Victory {
 	pub sound_no_buy: Sound,
 	pub music: Sound,
 	pub play_music:bool,
-
+	pub music_volume: f32,
+	pub sfx_volume: f32,
 }
 
 impl Victory {
@@ -52,7 +54,9 @@ impl Victory {
 
 		let texture_life = load_texture("assets/player/life.png").await.unwrap();
 
-		Victory { 
+		let save = SaveData::load();
+
+		Victory {
 			text: text,
 			font_size : font_size,
 			selected: 0,
@@ -76,18 +80,20 @@ impl Victory {
 			sound_no_buy,
 			music,
 			play_music:true,
+			music_volume: save.music_volume,
+			sfx_volume: save.sfx_volume,
 		}
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
 
 		if self.play_music {
-			play_sound(&self.music, PlaySoundParams { looped: false, volume: 0.3 });
+			play_sound(&self.music, PlaySoundParams { looped: false, volume: self.music_volume });
 			self.play_music = false;
 		}
-		
+
 		draw_text(&self.text, self.x, self.y, self.font_size, GREEN);
-		
+
 
 		for elem in &mut self.shop_elements {
 			elem.draw(&self.proto);
@@ -108,24 +114,23 @@ impl Victory {
 
 		if is_key_pressed(KeyCode::Down) || is_key_pressed(KeyCode::Right) {
 			let new = if self.selected >= 5 { 0 } else { self.selected + 1 };
-			play_sound_once(&self.sound_key);
+			play_sound(&self.sound_key, PlaySoundParams { looped: false, volume: self.sfx_volume });
 			self.update_selection(new);
 		}
 		if is_key_pressed(KeyCode::Up) || is_key_pressed(KeyCode::Left) {
 			let new = if self.selected <= 0 { 5 } else { self.selected - 1 };
-			play_sound_once(&self.sound_key);
+			play_sound(&self.sound_key, PlaySoundParams { looped: false, volume: self.sfx_volume });
 			self.update_selection(new);
 		}
 		if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) {
-			//println!("{:#?}", self.proto);
 			if (self.selected as usize) < self.shop_elements.len() {
 				if self.shop_elements[self.selected as usize].buy(&mut self.proto){
-					play_sound_once(&self.sound_buy);
+					play_sound(&self.sound_buy, PlaySoundParams { looped: false, volume: self.sfx_volume });
 				}else{
-					play_sound_once(&self.sound_no_buy);
+					play_sound(&self.sound_no_buy, PlaySoundParams { looped: false, volume: self.sfx_volume });
 				}
 			}else if self.selected == 5 {
-				play_sound(&self.sound_select, PlaySoundParams::default());
+				play_sound(&self.sound_select, PlaySoundParams { looped: false, volume: self.sfx_volume });
 				let millis = time::Duration::from_millis(60);
 				thread::sleep(millis);
 				return Some(GameState::Playing);
@@ -141,7 +146,7 @@ impl Victory {
 
 		draw_texture_ex(
 			&self.gold_texture,
-			10.0, 
+			10.0,
 			25.0,
 			WHITE,
 			DrawTextureParams {
