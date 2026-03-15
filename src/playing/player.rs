@@ -31,9 +31,9 @@ pub struct Player {
 	pub shoot_timer: f32,
 	pub shoot_level: u8,
 	pub shoot_cooldown: f32,
-	pub roket_timer: f32,
-	pub roket_level:u8,
-	pub roket_cooldown: f32,
+	pub rocket_timer: f32,
+	pub rocket_level:u8,
+	pub rocket_cooldown: f32,
 	pub hit_timer: u8,
 	pub controllable:bool,
 	pub dead_timer: f32,
@@ -63,7 +63,7 @@ impl Player {
 			shoot_level: proto.shoot_level,
 			score: proto.score,
 			money: proto.money,
-			roket_level: proto.roket_level,
+			rocket_level: proto.rocket_level,
 			x: 50.0,
 			y: screen_height() / 2.0,
 			old_y : screen_height() / 2.0,
@@ -81,8 +81,8 @@ impl Player {
 			exhaust : 0,
 			timer : 0,
 			shoot_timer:0.0,
-			roket_timer:0.0,
-			roket_cooldown:1.5,
+			rocket_timer:0.0,
+			rocket_cooldown:1.5,
 			hit_timer: 0,
 			frame_gold:0,
 			controllable:true,
@@ -132,14 +132,14 @@ impl Player {
 					}
 					return Some((bullets,false));
 				}
-				if self.roket_level > 0 {
-					self.roket_timer += get_frame_time();
-					if self.roket_timer > self.roket_cooldown {
-						self.roket_timer = 0.0;
+				if self.rocket_level > 0 {
+					self.rocket_timer += get_frame_time();
+					if self.rocket_timer > self.rocket_cooldown {
+						self.rocket_timer = 0.0;
 						let mut bullets : Vec<ProtoBullet> = Vec::new();
-						bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y + self.heigth + 2.0 ,false));
-						if self.roket_level > 1 {
-							bullets.push(ProtoBullet::new_roket( self.x + self.width / 2.0, self.y - 2.0 ,true));
+						bullets.push(ProtoBullet::new_rocket( self.x + self.width / 2.0, self.y + self.heigth + 2.0 ,false));
+						if self.rocket_level > 1 {
+							bullets.push(ProtoBullet::new_rocket( self.x + self.width / 2.0, self.y - 2.0 ,true));
 						}
 						return Some((bullets,true));
 					}

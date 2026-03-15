@@ -77,18 +77,11 @@ impl MasterEnemy for Stupid {
 
 	}
 
-	fn is_hit(&mut self, x: f32, y: f32) -> bool { 
-
-		if self.life == 0 {
-			return false;
-		}
-
-		if self.x < x && x < (self.x + self.width) && self.y < y && y < (self.y + self.heigth) {
-			self.life = self.life -1;
+	fn take_hit(&mut self) {
+		if self.life > 0 {
+			self.life -= 1;
 			self.hit_timer = 10;
-			return true;
 		}
-		return false;
 	}
 
 	fn get_x(&self) -> f32 {

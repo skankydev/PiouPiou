@@ -13,7 +13,7 @@ pub struct EnemyBullet {
 	pub frame : u8,
 	pub timer : u8,
 	//pub speed : f32,
-	//pub angle : f32,
+	pub angle : f32,
 
 }
 
@@ -28,14 +28,14 @@ impl EnemyBullet {
 			y : y,
 			dx: angle_rad.cos() * speed,
 			dy: angle_rad.sin() * speed,
-			width :15.0,
-			heigth : 15.0,
+			width : 23.0,
+			heigth : 20.0,
 			active : true,
 			texture : texture,
 			frame : 0,
 			timer : 0,
 			//speed : speed ,
-			//angle : angle
+			angle : angle_rad
 		}
 	}
 }
@@ -53,6 +53,9 @@ impl MasterBullet for EnemyBullet {
 
 	fn draw(&mut self) {
 
+		let cx = self.x + self.width / 2.0;
+		let cy = self.y + self.heigth / 2.0;
+
 		draw_texture_ex(
 			&self.texture,
 			self.x,
@@ -63,6 +66,9 @@ impl MasterBullet for EnemyBullet {
 					self.frame as f32 * self.width,0.0,
 					self.width,self.heigth,
 				)),
+				//flip_x: true,
+				rotation: self.angle,
+				pivot: Some(vec2(cx, cy)),
 				..Default::default()
 			},
 		);
@@ -71,7 +77,7 @@ impl MasterBullet for EnemyBullet {
 		if self.timer >= 15 {
 			self.timer = 0;
 			self.frame += 1;
-			if self.frame > 5 {
+			if self.frame > 2 {
 				self.frame = 0;
 			}
 		}
@@ -87,6 +93,8 @@ impl MasterBullet for EnemyBullet {
 		return self.y;
 	}
 
+	fn get_width(&self) -> f32 { self.width }
+	fn get_height(&self) -> f32 { self.heigth }
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
 	fn set_target(&mut self, _x: f32, _y: f32) {}

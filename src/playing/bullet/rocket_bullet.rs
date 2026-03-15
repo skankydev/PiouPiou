@@ -3,7 +3,7 @@
 use crate::playing::bullet::master_bullet::MasterBullet;
 use macroquad::prelude::*;
 
-pub struct RoketBullet { 
+pub struct RocketBullet { 
 	pub x : f32,
 	pub y : f32,
 	pub dx: f32,
@@ -35,18 +35,18 @@ self.dx = self.angle.cos() * self.speed;
 self.dy = self.angle.sin() * self.speed;
 */
 
-impl RoketBullet {
+impl RocketBullet {
 
 	pub fn new(x:f32,y:f32,texture:Texture2D,topdown:bool) -> Self {
 		let angle_rad = (0.0_f32).to_radians();
 		let speed:f32 =  4.0;
-		RoketBullet {
+		RocketBullet {
 			x : x,
 			y : y,
 			dx: angle_rad.cos() * speed,
 			dy: angle_rad.sin() * speed,
-			width : 15.0,
-			heigth : 28.0,
+			width : 21.0,
+			heigth : 39.0,
 			active : true,
 			texture : texture,
 			frame : 0,
@@ -64,7 +64,7 @@ impl RoketBullet {
 
 }
 
-impl MasterBullet for RoketBullet {
+impl MasterBullet for RocketBullet {
 
 	
 	fn update(&mut self) {
@@ -131,6 +131,8 @@ impl MasterBullet for RoketBullet {
 		return self.y;
 	}
 
+	fn get_width(&self) -> f32 { self.width }
+	fn get_height(&self) -> f32 { self.heigth }
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
 

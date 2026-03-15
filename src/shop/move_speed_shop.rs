@@ -5,7 +5,7 @@ use crate::playing::proto_player::ProtoPlayer;
 use crate::shop::master_shop_element::MasterShopElement;
 use macroquad::prelude::*;
 
-pub struct MouveSpeedShop {
+pub struct MoveSpeedShop {
 	pub x:f32,
 	pub y:f32,
 	pub price:u32,
@@ -21,12 +21,12 @@ pub struct MouveSpeedShop {
 }
 
 
-impl MouveSpeedShop {
+impl MoveSpeedShop {
 	pub async  fn new(x:f32,y:f32,gold_texture:Texture2D, proto: &ProtoPlayer) -> Self {
 		let texture = load_texture("assets/player/player.png").await.unwrap();
 		let level = ((proto.speed - 1.0) / 0.5) as u8;
 		let price = 50 * level as u32;
-		MouveSpeedShop {
+		MoveSpeedShop {
 			x,y,texture,
 			price,
 			max:3.0,
@@ -66,7 +66,7 @@ impl MouveSpeedShop {
 	}
 }
 
-impl MasterShopElement for MouveSpeedShop {
+impl MasterShopElement for MoveSpeedShop {
 
 	fn draw(&mut self, proto: &ProtoPlayer){
 

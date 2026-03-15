@@ -7,7 +7,7 @@ pub const POS_1_2: f32 = 360.0;
 pub const POS_3_4: f32 = 540.0;
 
 
-pub fn littel_stupid_group()-> Vec<SpawnEvent> {
+pub fn little_stupid_group()-> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Stupid, y: POS_1_4 },
 		SpawnEvent { enemy_type: EnemyType::Stupid, y: POS_3_4 },
@@ -23,21 +23,21 @@ pub fn stupid_group() -> Vec<SpawnEvent> {
 	]
 }
 
-pub fn littel_drunk_group() -> Vec<SpawnEvent> {
+pub fn little_drunk_group() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Drunk, y: POS_1_4 },
 		SpawnEvent { enemy_type: EnemyType::Drunk, y: POS_3_4 },
 	]
 }
 
-pub fn littel_drunk_group_bottom() -> Vec<SpawnEvent> {
+pub fn little_drunk_group_bottom() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Drunk, y: 450.0 },
 		SpawnEvent { enemy_type: EnemyType::Drunk, y: 600.0 },
 	]
 }
 
-pub fn littel_drunk_group_top() -> Vec<SpawnEvent> {
+pub fn little_drunk_group_top() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Drunk, y: 100.0 },
 		SpawnEvent { enemy_type: EnemyType::Drunk, y: 250.0 },
@@ -79,21 +79,21 @@ pub fn big_drunk_group() -> Vec<SpawnEvent> {
 }
 
 
-pub fn littel_basic_group() -> Vec<SpawnEvent> {
+pub fn little_basic_group() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Basic, y: POS_1_4 },
 		SpawnEvent { enemy_type: EnemyType::Basic, y: POS_3_4 },
 	]
 }
 
-pub fn littel_basic_group_bottom() -> Vec<SpawnEvent> {
+pub fn little_basic_group_bottom() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Basic, y: 500.0 },
 		SpawnEvent { enemy_type: EnemyType::Basic, y: 600.0 },
 	]
 }
 
-pub fn littel_basic_group_top() -> Vec<SpawnEvent> {
+pub fn little_basic_group_top() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Basic, y: 100.0 },
 		SpawnEvent { enemy_type: EnemyType::Basic, y: 200.0 },
@@ -134,7 +134,7 @@ pub fn big_basic_group() -> Vec<SpawnEvent> {
 	]
 }
 
-//littel_
+//little_
 
 pub fn tanker_top() -> Vec<SpawnEvent> {
 	vec![
@@ -154,7 +154,7 @@ pub fn tanker_bottom() -> Vec<SpawnEvent> {
 	]
 }
 
-pub fn littel_tanker_group() -> Vec<SpawnEvent> {
+pub fn little_tanker_group() -> Vec<SpawnEvent> {
 	vec![
 		SpawnEvent { enemy_type: EnemyType::Tanker, y: POS_1_4 },
 		SpawnEvent { enemy_type: EnemyType::Tanker, y: POS_3_4 },

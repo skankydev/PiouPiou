@@ -139,6 +139,17 @@ impl EnemyManager {
 		for boom in &mut self.explosions {
 			boom.draw();
 		}
+		self.draw_progress();
+	}
+
+	pub fn draw_progress(&self) {
+		let total = self.waves.len() as f32;
+		if total == 0.0 { return; }
+		let progress = (self.wave_index as f32 / total).min(1.0);
+		let bar_width = screen_width() * progress;
+		let bar_y = screen_height() - 5.0;
+		draw_rectangle(0.0, bar_y, screen_width(), 5.0, Color::new(0.2, 0.2, 0.2, 0.8));
+		draw_rectangle(0.0, bar_y, bar_width, 5.0, Color::new(0.2, 0.8, 0.2, 1.0));
 	}
 
 	pub fn is_victory(&self) -> bool {

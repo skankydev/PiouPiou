@@ -1,5 +1,5 @@
 
-use crate::playing::bullet::roket_bullet::RoketBullet;
+use crate::playing::bullet::rocket_bullet::RocketBullet;
 use crate::playing::bullet::proto_bullet::BulletType;
 use crate::playing::bullet::big_bullet::BigBullet;
 use crate::playing::bullet::massive_bullet::MassiveBullet;
@@ -12,12 +12,12 @@ use macroquad::prelude::*;
 pub struct BulletManager {
 	pub bullets_enemy: Vec<Box<dyn MasterBullet>>,
 	pub bullets_player: Vec<Box<dyn MasterBullet>>,
-	pub bullets_roket: Vec<Box<dyn MasterBullet>>,
+	pub bullets_rocket: Vec<Box<dyn MasterBullet>>,
 	pub player_texture: Texture2D,
 	pub enemy_texture: Texture2D,
 	pub big_texture: Texture2D,
 	pub massive_texture: Texture2D,
-	pub roket_texture: Texture2D,
+	pub rocket_texture: Texture2D,
 }
 
 impl BulletManager {
@@ -26,23 +26,23 @@ impl BulletManager {
 		let enemy_texture = load_texture("assets/bullet/basic_enemy.png").await.unwrap();
 		let big_texture = load_texture("assets/bullet/big.png").await.unwrap();
 		let massive_texture = load_texture("assets/bullet/massive.png").await.unwrap();
-		let roket_texture = load_texture("assets/bullet/roket.png").await.unwrap();
-		
+		let rocket_texture = load_texture("assets/bullet/rocket.png").await.unwrap();
+
 		BulletManager {
 			bullets_enemy: Vec::new(),
 			bullets_player: Vec::new(),
-			bullets_roket: Vec::new(),
+			bullets_rocket: Vec::new(),
 			player_texture,
 			enemy_texture,
 			big_texture,
 			massive_texture,
-			roket_texture,
+			rocket_texture,
 
 		}
 	}
 
 	pub fn update(&mut self) {
-		
+
 		for bullet in &mut self.bullets_enemy {
 			bullet.update();
 		}
@@ -53,10 +53,10 @@ impl BulletManager {
 		}
 		self.bullets_player.retain(|e| e.is_not_out());
 
-		for bullet in &mut self.bullets_roket {
+		for bullet in &mut self.bullets_rocket {
 			bullet.update();
 		}
-		self.bullets_roket.retain(|e| e.is_not_out());
+		self.bullets_rocket.retain(|e| e.is_not_out());
 	}
 
 	pub fn draw(&mut self) {
@@ -68,14 +68,14 @@ impl BulletManager {
 			bullet.draw();
 		}
 
-		for bullet in &mut self.bullets_roket {
+		for bullet in &mut self.bullets_rocket {
 			bullet.draw();
 		}
 	}
 
-	pub fn add_player_roket(&mut self, mut bullets: Vec<ProtoBullet>) {
+	pub fn add_player_rocket(&mut self, mut bullets: Vec<ProtoBullet>) {
 		for bullet in &mut bullets {
-			self.bullets_roket.push(Box::new(RoketBullet::new(bullet.x, bullet.y, self.roket_texture.clone(),bullet.topdown)));
+			self.bullets_rocket.push(Box::new(RocketBullet::new(bullet.x, bullet.y, self.rocket_texture.clone(),bullet.topdown)));
 		}
 
 	}
@@ -91,12 +91,11 @@ impl BulletManager {
 		for bullet in &mut bullets {
 			let b: Box<dyn MasterBullet> = match bullet.bullet_type {
 				BulletType::Default => Box::new(EnemyBullet::new(bullet.x, bullet.y, self.enemy_texture.clone(), bullet.angle)),
-				BulletType::Roket   => Box::new(EnemyBullet::new(bullet.x, bullet.y, self.enemy_texture.clone(), bullet.angle)),
+				BulletType::Rocket  => Box::new(EnemyBullet::new(bullet.x, bullet.y, self.enemy_texture.clone(), bullet.angle)),
 				BulletType::Big     => Box::new(BigBullet::new(bullet.x, bullet.y, self.big_texture.clone(), bullet.angle)),
 				BulletType::Massive => Box::new(MassiveBullet::new(bullet.x, bullet.y, self.massive_texture.clone(), bullet.angle)),
 			};
 			self.bullets_enemy.push(b);
-			//self.bullets_enemy.push(Box::new(EnemyBullet::new(bullet.x, bullet.y, self.enemy_texture.clone(),bullet.angle)));
 		}
 	}
 }

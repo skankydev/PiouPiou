@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod config;
+mod save;
 mod game;
 mod game_state;
 mod utils;
@@ -11,6 +12,8 @@ mod game_over;
 mod victory;
 mod congratulations;
 mod credits;
+mod options;
+mod name_entry;
 
 mod playing;
 mod levels;

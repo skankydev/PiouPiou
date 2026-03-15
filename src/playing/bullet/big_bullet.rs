@@ -28,8 +28,8 @@ impl BigBullet {
 			y : y,
 			dx: angle_rad.cos() * speed,
 			dy: angle_rad.sin() * speed,
-			width :13.0,
-			heigth : 13.0,
+			width :17.0,
+			heigth : 17.0,
 			active : true,
 			texture : texture,
 			frame : 0,
@@ -71,7 +71,7 @@ impl MasterBullet for BigBullet {
 		if self.timer >= 15 {
 			self.timer = 0;
 			self.frame += 1;
-			if self.frame > 2 {
+			if self.frame > 5 {
 				self.frame = 0;
 			}
 		}
@@ -87,6 +87,8 @@ impl MasterBullet for BigBullet {
 		return self.y;
 	}
 
+	fn get_width(&self) -> f32 { self.width }
+	fn get_height(&self) -> f32 { self.heigth }
 	fn is_not_out(&self) -> bool { return self.active; }
 	fn set_out(&mut self) { self.active = false; }
 	fn set_target(&mut self, _x: f32, _y: f32) {}
