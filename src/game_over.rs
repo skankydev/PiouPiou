@@ -58,12 +58,12 @@ impl GameOver {
 		draw_text(&self.text, self.x, self.y, self.font_size, RED);
 		let items: Vec<String> = vec![
 			"New Game".to_string(),
-			"Quit".to_string(),
+			"Main Menu".to_string(),
 		];
 
 		let result: Vec<GameState> = vec![
 			GameState::Playing,
-			GameState::Quite,
+			GameState::MainMenu,
 		];
 
 		let score_text = format!("Score : {:08}", self.score);
