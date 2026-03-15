@@ -75,8 +75,8 @@ impl MasterShopElement for RocketShop {
 		let zone_y = self.y + 30.0;
 		let zone_w = 175.0;
 		let zone_h = 60.0;
-		let width = 15.0;
-		let heigth = 28.0;
+		let width = 21.0;
+		let heigth = 39.0;
 
 		draw_texture_ex(
 			&self.texture,

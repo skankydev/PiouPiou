@@ -75,7 +75,6 @@ shop/
 - **Manager pattern** : `EnemyManager` et `BulletManager` possèdent et orchestrent leurs entités
 
 ## Conventions du projet
-- Nommage **intentionnellement incorrect** à corriger : `roket` (→ rocket), `littel` (→ little), `mouve` (→ move), `Quite` (→ Quit)
 - Animations : systèmes de frames avec cycles de 15 ticks (sauf boom : 10 ticks)
 - Sprites : atlas horizontaux (N frames × largeur par texture)
 - Spawn ennemis à x = screen_width() (1280), retirés à x < -200

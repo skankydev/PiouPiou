@@ -33,7 +33,7 @@ impl ShootSpeedShop {
 	}
 
 	pub fn draw_price(&self, proto: &ProtoPlayer){
-		let price_text = if proto.shoot_cooldown == self.min { "max".to_string() } else { format!("{}", self.price) };
+		let price_text = if proto.shoot_cooldown <= self.min { "max".to_string() } else { format!("{}", self.price) };
 
 		//let price_text = format!("{}", self.price);
 		let dim = measure_text(&price_text, None, 18, 1.0);
