@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::{GAME_W, GAME_H};
 use macroquad::audio::*;
 use std::{thread, time};
 
@@ -20,7 +21,7 @@ impl Options {
 	}
 
 	pub fn draw(&mut self) -> Option<GameState> {
-		let cx = screen_width() / 2.0;
+		let cx = GAME_W / 2.0;
 		let items_count = 3;
 
 		let title = "Options";
@@ -42,7 +43,7 @@ impl Options {
 
 		let help = "Left / Right to adjust volume    Enter or Back to save and exit";
 		let dim = measure_text(help, None, 20, 1.0);
-		draw_text(help, cx - dim.width / 2.0, screen_height() - 30.0, 20.0, GRAY);
+		draw_text(help, cx - dim.width / 2.0, GAME_H - 30.0, 20.0, GRAY);
 
 		// Navigation Up/Down
 		if is_key_pressed(KeyCode::Down) {

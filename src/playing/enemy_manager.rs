@@ -1,5 +1,6 @@
 
 use macroquad::prelude::*;
+use crate::config::{GAME_W, GAME_H};
 use macroquad::audio::*;
 
 use crate::levels::wave::Wave;
@@ -77,10 +78,10 @@ impl EnemyManager {
 			
 			for event in &self.waves[self.wave_index].events {
 				let enemy: Box<dyn MasterEnemy> = match event.enemy_type {
-					EnemyType::Stupid => Box::new(Stupid::new(screen_width(), event.y, self.stupid_texture.clone(),self.level) ),
-					EnemyType::Drunk  => Box::new(Drunk::new(screen_width(), event.y, self.drunk_texture.clone(),self.level) ),
-					EnemyType::Tanker => Box::new(Tanker::new(screen_width(), event.y, self.tanker_texture.clone(),self.level) ),
-					EnemyType::Basic  => Box::new(Basic::new(screen_width(), event.y, self.basic_texture.clone(),self.level) ),
+					EnemyType::Stupid => Box::new(Stupid::new(GAME_W, event.y, self.stupid_texture.clone(),self.level) ),
+					EnemyType::Drunk  => Box::new(Drunk::new(GAME_W, event.y, self.drunk_texture.clone(),self.level) ),
+					EnemyType::Tanker => Box::new(Tanker::new(GAME_W, event.y, self.tanker_texture.clone(),self.level) ),
+					EnemyType::Basic  => Box::new(Basic::new(GAME_W, event.y, self.basic_texture.clone(),self.level) ),
 				};
 
 				self.enemies.push(enemy);
@@ -146,9 +147,9 @@ impl EnemyManager {
 		let total = self.waves.len() as f32;
 		if total == 0.0 { return; }
 		let progress = (self.wave_index as f32 / total).min(1.0);
-		let bar_width = screen_width() * progress;
-		let bar_y = screen_height() - 5.0;
-		draw_rectangle(0.0, bar_y, screen_width(), 5.0, Color::new(0.2, 0.2, 0.2, 0.8));
+		let bar_width = GAME_W * progress;
+		let bar_y = GAME_H - 5.0;
+		draw_rectangle(0.0, bar_y, GAME_W, 5.0, Color::new(0.2, 0.2, 0.2, 0.8));
 		draw_rectangle(0.0, bar_y, bar_width, 5.0, Color::new(0.2, 0.8, 0.2, 1.0));
 	}
 

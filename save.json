@@ -1,0 +1,26 @@
+{
+  "music_volume": 0.4,
+  "sfx_volume": 0.5,
+  "high_scores": [
+    {
+      "name": "SKA",
+      "score": 216413
+    },
+    {
+      "name": "SKY",
+      "score": 5000
+    },
+    {
+      "name": "SKY",
+      "score": 4000
+    },
+    {
+      "name": "SKY",
+      "score": 3000
+    },
+    {
+      "name": "SKY",
+      "score": 2000
+    }
+  ]
+}

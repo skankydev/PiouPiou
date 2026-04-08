@@ -1,4 +1,5 @@
 use crate::playing::boom::Boom;
+use crate::config::{TARGET_FPS, GAME_W, GAME_H};
 use macroquad::prelude::*;
 use macroquad::audio::*;
 
@@ -65,10 +66,10 @@ impl Player {
 			money: proto.money,
 			rocket_level: proto.rocket_level,
 			x: 50.0,
-			y: screen_height() / 2.0,
-			old_y : screen_height() / 2.0,
-			screen_width : screen_width(),
-			screen_height : screen_height(),
+			y: GAME_H / 2.0,
+			old_y : GAME_H / 2.0,
+			screen_width : GAME_W,
+			screen_height : GAME_H,
 			width : 175.0,
 			heigth : 60.0,
 			frame : 3,
@@ -100,21 +101,22 @@ impl Player {
 			
 		if self.controllable {
 
+			let dt = get_frame_time() * TARGET_FPS;
 			if is_key_down(KeyCode::Right) {
-				self.x += self.speed;
+				self.x += self.speed * dt;
 				self.is_high = true;
 			}else{
 				self.is_high = false;
 			}
 			if is_key_down(KeyCode::Left) {
-				self.x -= self.speed;
+				self.x -= self.speed * dt;
 			}
 			if is_key_down(KeyCode::Down) {
-				self.y += self.speed;
-			} 
+				self.y += self.speed * dt;
+			}
 
 			if is_key_down(KeyCode::Up) {
-				self.y -= self.speed;
+				self.y -= self.speed * dt;
 			}
 			if is_key_down(KeyCode::Space) {
 

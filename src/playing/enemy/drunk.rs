@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::{TARGET_FPS, GAME_H};
 use crate::playing::enemy::master_enemy::MasterEnemy;
 use crate::playing::drop::master_drop::DropType;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
@@ -25,7 +26,7 @@ impl Drunk {
 
 	pub fn new(x:f32,y:f32,texture:Texture2D,level:u8) -> Self {
 		let life:u8 = (1 as u8 )* level + (level/2) as u8;
-		let y = y.clamp(100.0, screen_height() - 165.0);
+		let y = y.clamp(100.0, GAME_H - 165.0);
 		let shoot_cooldown = (2.5 - (level as f32 / 10.0 ) *2.0).max(1.0);
 		Drunk {
 			x : x,
@@ -50,9 +51,10 @@ impl Drunk {
 impl MasterEnemy for Drunk {
 	
 	fn update(&mut self) -> Option<Vec<ProtoBullet>> {
+		let dt = get_frame_time() * TARGET_FPS;
+		self.time_move += 0.04 * dt;
 		self.y = self.base_y + (self.time_move * 0.5).sin() * 100.0;
-		self.x -= self.speed;
-		self.time_move += 0.04;
+		self.x -= self.speed * dt;
 
 		self.shoot_timer += get_frame_time();
 

@@ -1,4 +1,5 @@
 use crate::utils::draw_loading;
+use crate::config::GAME_W;
 use macroquad::prelude::*;
 use macroquad::audio::*;
 use std::{thread, time};
@@ -32,7 +33,7 @@ impl Congratulations {
 		let font_size = 150.0;
 		let text = "Congratulations!".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
-		let x = screen_width() / 2.0 - dim.width / 2.0;
+		let x = GAME_W / 2.0 - dim.width / 2.0;
 		let sound_key = load_sound("assets/sound/key.ogg").await.unwrap();
 		let sound_select = load_sound("assets/sound/select.ogg").await.unwrap();
 
@@ -57,7 +58,7 @@ impl Congratulations {
 			self.play_music = false;
 		}
 
-		let cx = screen_width() / 2.0;
+		let cx = GAME_W / 2.0;
 
 		// Titre
 		draw_text(&self.text, self.x, self.y, self.font_size, GOLD);

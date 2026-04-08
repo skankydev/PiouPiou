@@ -1,4 +1,5 @@
 use crate::utils::draw_loading;
+use crate::config::GAME_W;
 use macroquad::prelude::*;
 use std::{thread, time};
 use macroquad::audio::*;
@@ -42,7 +43,7 @@ impl Victory {
 		let font_size = 200.0;
 		let text : String = "Shop".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
-		let x : f32 = screen_width() / 2.0 - dim.width / 2.0;
+		let x : f32 = GAME_W / 2.0 - dim.width / 2.0;
 		let gold_texture = load_texture("assets/drop/gold.png").await.unwrap();
 
 		let sound_key = load_sound("assets/sound/key.ogg").await.unwrap();
@@ -169,7 +170,7 @@ impl Victory {
 		let color: Color = if self.selected == 5  { YELLOW } else { WHITE };
 		let next = "Next Level".to_string();
 		let dim = measure_text(&next, None, 50, 1.0);
-		let x : f32 = screen_width() / 2.0 - dim.width / 2.0;
+		let x : f32 = GAME_W / 2.0 - dim.width / 2.0;
 		draw_text(&next, x, y, 50.0, color);
 	}
 

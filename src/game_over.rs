@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::GAME_W;
 use crate::game_state::GameState;
 
 use macroquad::audio::*;
@@ -30,7 +31,7 @@ impl GameOver {
 		let font_size = 200.0;
 		let text = "Game Over".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
-		let x = screen_width() / 2.0 - dim.width / 2.0;
+		let x = GAME_W / 2.0 - dim.width / 2.0;
 		let sound_key = load_sound("assets/sound/key.ogg").await.unwrap();
 		let sound_select = load_sound("assets/sound/select.ogg").await.unwrap();
 		let music = load_sound("assets/music/game_over.ogg").await.unwrap();
@@ -52,7 +53,7 @@ impl GameOver {
 			self.play_music = false;
 		}
 
-		let cx = screen_width() / 2.0;
+		let cx = GAME_W / 2.0;
 
 		// Titre
 		draw_text(&self.text, self.x, self.y, self.font_size, RED);

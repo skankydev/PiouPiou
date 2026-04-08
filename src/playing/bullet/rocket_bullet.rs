@@ -1,6 +1,7 @@
 
 
 use crate::playing::bullet::master_bullet::MasterBullet;
+use crate::config::{TARGET_FPS, GAME_W, GAME_H};
 use macroquad::prelude::*;
 
 pub struct RocketBullet { 
@@ -69,23 +70,24 @@ impl MasterBullet for RocketBullet {
 	
 	fn update(&mut self) {
 		self.launch_timer += get_frame_time();
-	
+		let dt = get_frame_time() * TARGET_FPS;
+
 		if self.launch_timer < self.launch_delay {
-			self.y += if self.topdown { 1.5 } else { -1.5 };
+			self.y += if self.topdown { 1.5 } else { -1.5 } * dt;
 		} else {
 			// phase guidage vers la cible
 			let target_angle = (self.target_y - self.y).atan2(self.target_x - self.x);
-			self.angle += (target_angle - self.angle) * 0.1;
+			self.angle += (target_angle - self.angle) * 0.1 * dt;
 			self.dx = self.angle.cos() * self.speed;
 			self.dy = self.angle.sin() * self.speed;
-			self.x += self.dx;
-			self.y += self.dy;
+			self.x += self.dx * dt;
+			self.y += self.dy * dt;
 		}
 
-		if self.x > screen_width() || self.x < 0.0 || self.y > screen_height() || self.y < 0.0 {
+		if self.x > GAME_W || self.x < 0.0 || self.y > GAME_H || self.y < 0.0 {
 			self.active = false;
 		}
-		if self.x > screen_width() || self.x < 0.0 || self.y > screen_height() || self.y < 0.0 {
+		if self.x > GAME_W || self.x < 0.0 || self.y > GAME_H || self.y < 0.0 {
 			self.active = false;
 		}
 	}

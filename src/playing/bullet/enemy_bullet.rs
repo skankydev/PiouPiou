@@ -1,4 +1,5 @@
 use crate::playing::bullet::master_bullet::MasterBullet;
+use crate::config::{TARGET_FPS, GAME_W, GAME_H};
 use macroquad::prelude::*;
 
 pub struct EnemyBullet { 
@@ -44,9 +45,10 @@ impl MasterBullet for EnemyBullet {
 
 	
 	fn update(&mut self) {
-		self.x += self.dx;
-		self.y += self.dy;
-		if self.x > screen_width() || self.x < 0.0 || self.y > screen_height() || self.y < 0.0 {
+		let dt = get_frame_time() * TARGET_FPS;
+		self.x += self.dx * dt;
+		self.y += self.dy * dt;
+		if self.x > GAME_W || self.x < 0.0 || self.y > GAME_H || self.y < 0.0 {
 			self.active = false;
 		}
 	}

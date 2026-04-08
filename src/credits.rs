@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::{GAME_W, GAME_H};
 use macroquad::audio::*;
 use crate::game_state::GameState;
 use crate::save::SaveData;
@@ -17,7 +18,7 @@ impl Credits {
 
 	pub fn draw(&mut self) -> Option<GameState> {
 
-		let cx = screen_width() / 2.0;
+		let cx = GAME_W / 2.0;
 
 		// titre
 		let title = "Piou Piou";
@@ -51,7 +52,7 @@ impl Credits {
 		// retour
 		let back = "Press Enter or Space to go back";
 		let dim = measure_text(back, None, 22, 1.0);
-		draw_text(back, cx - dim.width / 2.0, screen_height() - 30.0, 22.0, YELLOW);
+		draw_text(back, cx - dim.width / 2.0, GAME_H - 30.0, 22.0, YELLOW);
 
 		if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Space) || is_key_pressed(KeyCode::Escape) {
 			play_sound(&self.sound_select, PlaySoundParams { looped: false, volume: self.sfx_volume });
