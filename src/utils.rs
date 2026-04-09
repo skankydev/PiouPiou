@@ -1,10 +1,11 @@
 use macroquad::prelude::*;
+use crate::config::{GAME_W, GAME_H};
 
 pub async fn draw_loading() {
     clear_background(BLACK);
     let text = "Loading...";
     let dim = measure_text(text, None, 200, 1.0);
-    draw_text(text, screen_width()/2.0 - dim.width/2.0, screen_height()/2.0, 200.0, VIOLET);
+    draw_text(text, GAME_W/2.0 - dim.width/2.0, GAME_H/2.0, 200.0, VIOLET);
     next_frame().await;
 }
 

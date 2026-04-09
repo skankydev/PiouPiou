@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::{TARGET_FPS, GAME_W};
 
 pub struct Layer {
 	pub texture: Texture2D,
@@ -18,8 +19,8 @@ impl Layer {
 	}
 
 	pub fn update(&mut self) {
-		self.x -= self.speed;
-		if self.x <= -screen_width() {
+		self.x -= self.speed * get_frame_time() * TARGET_FPS;
+		if self.x <= -GAME_W {
 			self.x = 0.0;
 		}
 	}
@@ -27,6 +28,6 @@ impl Layer {
 	pub fn draw(&self) {
 		draw_texture(&self.texture, self.x, 0.0, WHITE);
 		// dessine une deuxième fois pour le seamless
-		draw_texture(&self.texture, self.x + screen_width(), 0.0, WHITE);
+		draw_texture(&self.texture, self.x + GAME_W, 0.0, WHITE);
 	}
 }

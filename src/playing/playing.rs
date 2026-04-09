@@ -1,4 +1,5 @@
 use crate::utils::*;
+use crate::config::{TARGET_FPS, GAME_W, GAME_H};
 use macroquad::prelude::*;
 use macroquad::audio::*;
 
@@ -135,7 +136,7 @@ impl Playing {
 					enemy.get_y() + enemy.get_height() / 2.0,
 				);
 			} else {
-				rocket.set_target(screen_width() + 100.0, rocket.get_y());
+				rocket.set_target(GAME_W + 100.0, rocket.get_y());
 			}
 		}
 
@@ -196,19 +197,19 @@ impl Playing {
 		}
 
 		if self.paused {
-			draw_rectangle(0.0, 0.0, screen_width(), screen_height(), Color::new(0.0, 0.0, 0.0, 0.8));
+			draw_rectangle(0.0, 0.0, GAME_W, GAME_H, Color::new(0.0, 0.0, 0.0, 0.8));
 			let text = "PAUSE";
 			let dim = measure_text(text, None, 80, 1.0);
-			draw_text(text, screen_width() / 2.0 - dim.width / 2.0, screen_height() / 2.0 + dim.height / 2.0, 80.0, GOLD);
+			draw_text(text, GAME_W / 2.0 - dim.width / 2.0, GAME_H / 2.0 + dim.height / 2.0, 80.0, GOLD);
 		}
 
 		if self.is_victory {
 			self.victory_timer += get_frame_time();
 			if self.victory_timer >= 2.0 {
 				self.player.controllable = false;
-				self.player.x += 5.0;
+				self.player.x += 5.0 * get_frame_time() * TARGET_FPS;
 
-				if self.player.x > screen_width() {
+				if self.player.x > GAME_W {
 					return Some(GameState::Victory);
 				}
 			}

@@ -64,7 +64,7 @@ impl MasterShopElement for ShootLevelShop {
 	fn draw(&mut self, proto: &ProtoPlayer){
 
 		let color = if self.selected { YELLOW } else { WHITE };
-		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 1.0, color);
+		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 2.0, color);
 
 		//let width  = 17.0;
 		//let heigth = 9.0;

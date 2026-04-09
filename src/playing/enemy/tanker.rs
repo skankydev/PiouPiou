@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::TARGET_FPS;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
 use crate::playing::enemy::master_enemy::MasterEnemy;
 use crate::playing::drop::master_drop::DropType;
@@ -47,7 +48,7 @@ impl Tanker {
 impl MasterEnemy for Tanker {
 	
 	fn update(&mut self) -> Option<Vec<ProtoBullet>>{
-		self.x = self.x - self.speed;
+		self.x -= self.speed * get_frame_time() * TARGET_FPS;
 		self.shoot_timer += get_frame_time();
 		if self.shoot_timer >= self.shoot_cooldown {
 			let mut start_a = 0.0;

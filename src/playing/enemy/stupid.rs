@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::TARGET_FPS;
 use crate::playing::drop::master_drop::DropType;
 use crate::playing::bullet::proto_bullet::ProtoBullet;
 use crate::playing::enemy::master_enemy::MasterEnemy;
@@ -38,7 +39,7 @@ impl Stupid {
 impl MasterEnemy for Stupid {
 	
 	fn update(&mut self) -> Option<Vec<ProtoBullet>>{
-		self.x = self.x - self.speed;
+		self.x -= self.speed * get_frame_time() * TARGET_FPS;
 		None
 	}
 

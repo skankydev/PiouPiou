@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use crate::config::{GAME_W, GAME_H};
 use macroquad::audio::*;
 use std::{thread, time};
 
@@ -25,7 +26,7 @@ impl MainTitle {
 		let font_size = 200.0;
 		let text : String = "Piou Piou".to_string();
 		let dim = measure_text(&text, None, font_size as u16, 1.0);
-		let x : f32 = screen_width() / 2.0 - dim.width / 2.0;
+		let x : f32 = GAME_W / 2.0 - dim.width / 2.0;
 		let sound_key = load_sound("assets/sound/key.ogg").await.unwrap();
 		let sound_select = load_sound("assets/sound/select.ogg").await.unwrap();
 		let music = load_sound("assets/music/main_title.ogg").await.unwrap();
@@ -64,7 +65,7 @@ impl MainTitle {
 		let mut y : f32 = self.font_size + 100.0;
 		for (i, item) in items.iter().enumerate() {
 			let dim = measure_text(&item, None, 50, 1.0);
-			let x : f32 = screen_width() / 2.0 - dim.width / 2.0;
+			let x : f32 = GAME_W / 2.0 - dim.width / 2.0;
 
 			let color: Color = if i as u8 == self.selected { YELLOW } else { WHITE };
 			draw_text(&item, x, y, 50.0, color);
@@ -73,11 +74,11 @@ impl MainTitle {
 		}
 
 		let help = "Use arrows to move and Space to shoot";
-		draw_text(help, 10.0, screen_height() - 10.0, 18.0, WHITE);
+		draw_text(help, 10.0, GAME_H - 10.0, 18.0, WHITE);
 
 		let version = format!("v{}", env!("CARGO_PKG_VERSION"));
 		let dim = measure_text(&version, None, 18, 1.0);
-		draw_text(&version, screen_width() - dim.width - 10.0, screen_height() - 10.0, 18.0, GRAY);
+		draw_text(&version, GAME_W - dim.width - 10.0, GAME_H - 10.0, 18.0, GRAY);
 
 		let result: Vec<GameState> = vec![
 			GameState::Playing,

@@ -65,7 +65,7 @@ impl MasterShopElement for ShootSpeedShop {
 	fn draw(&mut self, proto: &ProtoPlayer){
 
 		let color = if self.selected { YELLOW } else { WHITE };
-		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 1.0, color);
+		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 2.0, color);
 
 		let zone_x = self.x + 10.0;
 		let zone_y = self.y + 30.0;

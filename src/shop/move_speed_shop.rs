@@ -71,7 +71,7 @@ impl MasterShopElement for MoveSpeedShop {
 	fn draw(&mut self, proto: &ProtoPlayer){
 
 		let color = if self.selected { YELLOW } else { WHITE };
-		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 1.0, color);
+		draw_rectangle_lines(self.x, self.y, 200.0, 200.0, 2.0, color);
 
 		draw_texture_ex(
 			&self.texture,
